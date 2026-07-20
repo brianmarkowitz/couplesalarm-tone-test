@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="data:,">
+    <title>Couples Alarm — Tone Lab v2 · Musical Narrowband</title>
+    <style>
+        :root {
+            --ink: #eee6d6;
+            --muted: #a09b91;
+            --night: #101415;
+            --panel: #191f20;
+            --line: #3c4341;
+            --ember: #ff7138;
+            --amber: #ffc15d;
+            --mint: #84d6ae;
+            --danger: #ff8077;
+        }
+
+        * { box-sizing: border-box; }
+        html { background: var(--night); scroll-behavior: smooth; }
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--ink);
+            background:
+                linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px),
+                linear-gradient(90deg, rgb(255 255 255 / 1.5%) 1px, transparent 1px),
+                radial-gradient(circle at 88% 0%, rgb(255 113 56 / 12%), transparent 32rem),
+                var(--night);
+            background-size: 36px 36px, 36px 36px, auto, auto;
+            font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        button, input, textarea { font: inherit; }
+        button { color: inherit; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--amber);
+            outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: fixed;
+            z-index: 100;
+            top: 12px;
+            left: 12px;
+            padding: 10px 14px;
+            color: var(--night);
+            background: var(--amber);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-160%);
+        }
+        .skip-link:focus { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .shell { width: min(1480px, calc(100% - 32px)); margin: 0 auto; }
+
+        .masthead {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);
+            gap: clamp(32px, 6vw, 100px);
+            align-items: end;
+            min-height: 76vh;
+            padding: 72px 0 48px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .eyebrow, .tiny-label, .card-number, .band-badge {
+            font-family: Menlo, Monaco, monospace;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+        .eyebrow { display: flex; gap: 12px; align-items: center; color: var(--amber); }
+        .eyebrow::before { width: 42px; height: 2px; background: currentColor; content: ""; }
+
+        h1, h2, h3 {
+            font-family: "Bodoni 72", Didot, "Times New Roman", serif;
+            font-weight: 400;
+        }
+        h1 {
+            max-width: 920px;
+            margin: 24px 0 28px;
+            font-size: clamp(4rem, 9.4vw, 9.5rem);
+            letter-spacing: -.07em;
+            line-height: .82;
+        }
+        h1 em { color: var(--ember); font-weight: 400; }
+        .lede { max-width: 720px; margin: 0; color: #ccc4b5; font-size: clamp(1rem, 1.7vw, 1.3rem); }
+
+        .safety {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 14px;
+            margin-top: 30px;
+            padding: 17px 19px;
+            border: 1px solid rgb(255 193 93 / 40%);
+            background: rgb(255 193 93 / 6%);
+        }
+        .safety p { margin: 0; }
+        .safety strong { color: var(--amber); }
+
+        .dial-panel {
+            padding: 28px;
+            border: 1px solid var(--line);
+            background: linear-gradient(145deg, #222a2a, #131819);
+            box-shadow: 0 28px 80px rgb(0 0 0 / 35%);
+        }
+        .dial {
+            display: grid;
+            width: min(100%, 300px);
+            aspect-ratio: 1;
+            margin: 12px auto 28px;
+            place-items: center;
+            border: 1px solid #555c59;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, #171c1d 0 45%, transparent 46%),
+                repeating-conic-gradient(from -110deg, var(--amber) 0 1deg, transparent 1deg 8deg),
+                radial-gradient(circle, #303737, #151a1b 70%);
+            box-shadow: inset 0 0 40px rgb(0 0 0 / 70%), 0 18px 30px rgb(0 0 0 / 28%);
+        }
+        .dial::before {
+            width: 32%;
+            height: 3px;
+            border-radius: 99px;
+            background: var(--ember);
+            box-shadow: 0 0 16px rgb(255 113 56 / 65%);
+            content: "";
+            transform: translateX(-42%) rotate(var(--dial-angle, -20deg));
+            transform-origin: 92% 50%;
+            transition: transform 220ms ease;
+        }
+        .dial-readout {
+            display: grid;
+            width: 43%;
+            aspect-ratio: 1;
+            margin-top: -43%;
+            place-items: center;
+            border: 1px solid #414847;
+            border-radius: 50%;
+            background: #0e1213;
+            font-family: Menlo, Monaco, monospace;
+            font-size: clamp(1rem, 3vw, 1.55rem);
+            font-variant-numeric: tabular-nums;
+        }
+        .dial-readout small {
+            display: block;
+            margin-top: -28px;
+            color: var(--muted);
+            font-size: .54rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .bench-state {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .75rem;
+        }
+        .state-lamp { width: 10px; height: 10px; border-radius: 50%; background: #5a605e; }
+        body.is-playing .state-lamp {
+            background: var(--mint);
+            box-shadow: 0 0 18px rgb(132 214 174 / 85%);
+            animation: blink 800ms ease-in-out infinite alternate;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 18px;
+            align-items: end;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .control-head { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 9px; }
+        .calibration-note {
+            grid-column: 1 / -1;
+            margin: 0;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .68rem;
+        }
+        output {
+            color: var(--amber);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .77rem;
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] { width: 100%; margin: 0; accent-color: var(--ember); cursor: ew-resize; }
+        .stop-button, .copy-button {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid var(--ember);
+            background: var(--ember);
+            color: #160b07;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .stop-button:hover, .copy-button:hover { border-color: var(--amber); background: var(--amber); }
+
+        .lab-intro {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            align-items: end;
+            padding: 64px 0 28px;
+        }
+        h2 { margin: 0; font-size: clamp(2.5rem, 5vw, 5.3rem); letter-spacing: -.045em; line-height: .95; }
+        .protocol { max-width: 390px; margin: 0; color: var(--muted); font-size: .9rem; }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            padding-bottom: 76px;
+        }
+        .sound-card {
+            display: flex;
+            min-height: 425px;
+            flex-direction: column;
+            padding: 20px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            transition: border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+        }
+        .sound-card:hover { border-color: #646c69; transform: translateY(-3px); }
+        .sound-card.is-playing { border-color: var(--mint); background: #1d2825; }
+        .sound-card.is-best { border-color: var(--amber); }
+        .sound-card.is-rejected { opacity: .5; }
+        .card-meta { display: flex; align-items: center; justify-content: space-between; }
+        .card-number { color: var(--muted); }
+        .band-badge { padding: 4px 7px; border: 1px solid #505754; color: #cbc4b7; }
+        .sound-card h3 { margin: 24px 0 7px; font-size: 2rem; letter-spacing: -.025em; line-height: 1; }
+        .family {
+            margin: 0 0 14px;
+            color: var(--ember);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .67rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .description { min-height: 68px; margin: 0; color: #bbb4a8; font-size: .87rem; }
+        .scope {
+            position: relative;
+            height: 72px;
+            margin: 20px -20px;
+            overflow: hidden;
+            border-block: 1px solid #343a39;
+            background:
+                linear-gradient(90deg, transparent 49.8%, rgb(255 193 93 / 25%) 50%, transparent 50.2%),
+                repeating-linear-gradient(0deg, transparent 0 17px, rgb(255 255 255 / 3%) 18px),
+                #111617;
+        }
+        .scope::after {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 8%, rgb(132 214 174 / 72%) 50%, transparent 92%);
+            clip-path: polygon(0 50%, 12% 47%, 23% 57%, 34% 34%, 46% 69%, 54% 27%, 66% 64%, 78% 42%, 89% 54%, 100% 50%, 100% 53%, 89% 57%, 78% 46%, 66% 68%, 54% 31%, 46% 73%, 34% 38%, 23% 61%, 12% 51%, 0 53%);
+            content: "";
+            opacity: .4;
+            transform: scaleX(var(--scope-width, .3));
+        }
+        .sound-card.is-playing .scope::after { opacity: 1; animation: scope 340ms linear infinite alternate; }
+        .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+        .play-button {
+            min-height: 48px;
+            padding: 7px;
+            border: 1px solid #5b625f;
+            background: transparent;
+            cursor: pointer;
+        }
+        .play-button:hover { border-color: var(--mint); background: rgb(132 214 174 / 7%); }
+        .play-button.control:hover { border-color: var(--amber); background: rgb(255 193 93 / 7%); }
+        .play-button small {
+            display: block;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .61rem;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+        .verdict-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .verdict-button {
+            min-height: 38px;
+            padding: 5px;
+            border: 1px solid #3f4644;
+            background: #14191a;
+            color: var(--muted);
+            font-size: .7rem;
+            cursor: pointer;
+        }
+        .verdict-button[aria-pressed="true"][data-decision="best"] { border-color: var(--amber); color: var(--amber); }
+        .verdict-button[aria-pressed="true"][data-decision="heard"] { border-color: var(--mint); color: var(--mint); }
+        .verdict-button[aria-pressed="true"][data-decision="reject"] { border-color: var(--danger); color: var(--danger); }
+
+        .results {
+            display: grid;
+            grid-template-columns: minmax(0, .8fr) minmax(340px, 1.2fr);
+            gap: 48px;
+            margin-bottom: 80px;
+            padding: clamp(28px, 5vw, 64px);
+            border: 1px solid var(--line);
+            background: #e8dfca;
+            color: #1b1e1d;
+            box-shadow: 0 28px 80px rgb(0 0 0 / 35%);
+        }
+        .results h2 { color: #171a19; }
+        .results-copy { display: grid; gap: 17px; align-content: start; }
+        .result-line {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 12px;
+            padding-bottom: 11px;
+            border-bottom: 1px solid rgb(27 30 29 / 20%);
+        }
+        .result-line strong {
+            font-family: Menlo, Monaco, monospace;
+            font-size: .68rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        textarea {
+            width: 100%;
+            min-height: 112px;
+            padding: 12px;
+            resize: vertical;
+            border: 1px solid rgb(27 30 29 / 40%);
+            border-radius: 0;
+            background: rgb(255 255 255 / 38%);
+            color: #171a19;
+        }
+        .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .clear-button {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid rgb(27 30 29 / 50%);
+            background: transparent;
+            color: #1b1e1d;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        footer {
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            padding-bottom: 36px;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .63rem;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+        .toast {
+            position: fixed;
+            z-index: 50;
+            right: 18px;
+            bottom: 18px;
+            max-width: calc(100% - 36px);
+            padding: 13px 16px;
+            background: var(--mint);
+            color: #07110c;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: opacity 160ms ease, transform 160ms ease;
+        }
+        .toast.visible { opacity: 1; transform: translateY(0); }
+
+        @keyframes blink { to { opacity: .35; } }
+        @keyframes scope {
+            from { transform: scaleX(var(--scope-width, .3)) translateX(-1.5%); }
+            to { transform: scaleX(var(--scope-width, .3)) translateX(1.5%); }
+        }
+        @media (max-width: 1120px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 850px) {
+            .masthead, .lab-intro, .results { grid-template-columns: 1fr; min-height: auto; }
+            .masthead { padding-top: 48px; }
+            .dial-panel { max-width: 520px; }
+            .controls { grid-template-columns: 1fr 1fr; }
+            .card-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .shell { width: calc(100% - 20px); }
+            h1 { font-size: clamp(3.8rem, 22vw, 6rem); }
+            .controls, .card-grid { grid-template-columns: 1fr; }
+            .stop-button { position: sticky; z-index: 20; bottom: 10px; }
+            .sound-card { min-height: 390px; }
+            .results { min-width: 0; padding: 24px 18px; }
+            .result-line { grid-template-columns: 1fr; gap: 4px; }
+            footer { flex-direction: column; gap: 8px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#soundboard">Skip to sounds</a>
+
+    <header class="shell masthead">
+        <div>
+            <div class="eyebrow">Couples Alarm / Experimental bench 02 — musical narrowband</div>
+            <h1>Time, not <em>frequency</em>.</h1>
+            <p class="lede">Second-generation candidates. The carrier barely moves — every ounce of musicality comes from envelope shape, rhythm, slow beating, and echo. Design rules: no modulation between 20 and 120 Hz (the "roughness" zone), no rectangular gating, decays instead of cutoffs.</p>
+            <div class="safety" role="note">
+                <strong aria-hidden="true">!</strong>
+                <p><strong>Start with device volume low. Do not use headphones.</strong> Stop immediately if a sound feels uncomfortable. This is a product experiment, not a hearing assessment.</p>
+            </div>
+        </div>
+
+        <aside class="dial-panel" aria-label="Audible anchor">
+            <div class="tiny-label">Audible anchor</div>
+            <div class="dial" id="dial"></div>
+            <div class="dial-readout"><span id="dialValue">12.0</span><small>kilohertz</small></div>
+            <div class="bench-state"><span class="state-lamp" aria-hidden="true"></span><span id="benchState">Bench ready — nothing playing</span></div>
+        </aside>
+    </header>
+
+    <section class="shell controls" aria-label="Experiment controls">
+        <div>
+            <div class="control-head"><label class="tiny-label" for="audibleFrequency">I can hear</label><output id="audibleOutput">12.0 kHz</output></div>
+            <input id="audibleFrequency" type="range" min="8500" max="17500" step="100" value="12000">
+        </div>
+        <div>
+            <div class="control-head"><label class="tiny-label" for="controlFrequency">I cannot hear</label><output id="controlOutput">14.5 kHz</output></div>
+            <input id="controlFrequency" type="range" min="8500" max="17500" step="100" value="14500">
+        </div>
+        <div>
+            <div class="control-head"><label class="tiny-label" for="testLevel">Lab level</label><output id="levelOutput">60%</output></div>
+            <input id="testLevel" type="range" min="25" max="100" step="5" value="60">
+        </div>
+        <button class="stop-button" id="stopAll" type="button">Stop all sound</button>
+        <p class="calibration-note">Lab level is relative browser gain, not calibrated dB or sound pressure. Device volume, speaker response, distance, and the room still matter.</p>
+    </section>
+
+    <main class="shell" id="soundboard">
+        <section class="lab-intro">
+            <h2>One narrow band.<br>Sixteen musical clocks.</h2>
+            <p class="protocol">Play the audible version first, then the control. Mark the best alarm, flag any control you hear, and reject anything awful. The first three cards are the old-style references; everything after is the new time-domain school. Your choices stay only in this browser.</p>
+        </section>
+
+        <section class="card-grid" id="cardGrid" aria-label="Experimental alarm sounds"></section>
+
+        <section class="results" aria-labelledby="resultsTitle">
+            <div>
+                <div class="eyebrow" style="color:#a23c18">Your field notes</div>
+                <h2 id="resultsTitle">The shortlist.</h2>
+            </div>
+            <div class="results-copy">
+                <div class="result-line"><strong>Test setup</strong><span id="setupResult">12.0 kHz / 14.5 kHz / 60%</span></div>
+                <div class="result-line"><strong>Best alarm</strong><span id="bestResult">None selected</span></div>
+                <div class="result-line"><strong>Heard at control</strong><span id="controlResult">None flagged</span></div>
+                <div class="result-line"><strong>Rejected</strong><span id="rejectedResult">None rejected</span></div>
+                <label class="tiny-label" for="notes">What did the winner sound like?</label>
+                <textarea id="notes" placeholder="Example: Singing Bowl felt calm but urgent by the end; Raindrops disappeared at 14.5 kHz."></textarea>
+                <div class="result-actions">
+                    <button class="copy-button" id="copyResults" type="button">Copy results for Claude</button>
+                    <button class="clear-button" id="clearResults" type="button">Clear choices</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="shell">
+        <span>Local Web Audio synthesis — no uploads, accounts, analytics, or microphone</span>
+        <span>Bench 02 / July 2026</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        "use strict";
+
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        const audibleFrequency = document.querySelector("#audibleFrequency");
+        const controlFrequency = document.querySelector("#controlFrequency");
+        const testLevel = document.querySelector("#testLevel");
+        const notes = document.querySelector("#notes");
+        const cardGrid = document.querySelector("#cardGrid");
+        const benchState = document.querySelector("#benchState");
+        const toast = document.querySelector("#toast");
+        const SESSION_SECONDS = 6;
+        let audioContext;
+        let activeSession;
+        let toastTimer;
+
+        /* Master escalation: three stages of rising level, matching bench 01
+           (0.0625 / 0.125 / 0.25) but applied as a smooth master gain so
+           candidates control their own temporal shape. */
+        const stagePlan = [
+            { at: 0, level: .0625 },
+            { at: 2, level: .125 },
+            { at: 4, level: .25 }
+        ];
+
+        function stageLevelAt(time) {
+            let level = stagePlan[0].level;
+            stagePlan.forEach(function (stage) { if (time >= stage.at) level = stage.level; });
+            return level;
+        }
+
+        function seededRandom(seed) {
+            let state = seed >>> 0;
+            return function () {
+                state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+                return state / 4294967296;
+            };
+        }
+
+        /* ---------- synthesis helpers (work on both live and offline contexts) ---------- */
+
+        function oscillator(session, frequency, destination, gain) {
+            const source = session.ctx.createOscillator();
+            const trim = session.ctx.createGain();
+            source.frequency.value = frequency;
+            trim.gain.value = gain === undefined ? 1 : gain;
+            source.connect(trim).connect(destination || session.voice);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return source;
+        }
+
+        function addLfo(session, target, rate, depth, type) {
+            const source = session.ctx.createOscillator();
+            const amount = session.ctx.createGain();
+            source.type = type || "sine";
+            source.frequency.value = rate;
+            amount.gain.value = depth;
+            source.connect(amount).connect(target);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return amount;
+        }
+
+        /* A struck note: quick raised-cosine-ish attack, then exponential decay.
+           Optionally a two-stage "prompt sound / aftersound" decay like a piano string. */
+        function strike(session, options) {
+            const time = options.time;
+            if (time >= SESSION_SECONDS - .01) return;
+            const ctx = session.ctx;
+            const start = session.start + time;
+            const attack = options.attack === undefined ? .012 : options.attack;
+            const tau = options.tau === undefined ? .3 : options.tau;
+            const gain = options.gain === undefined ? 1 : options.gain;
+            const offsets = options.offsets || [0];
+            const shape = ctx.createGain();
+            shape.gain.setValueAtTime(0, start);
+            shape.gain.linearRampToValueAtTime(gain, start + attack);
+            if (options.promptTau) {
+                const promptSpan = options.promptSpan === undefined ? .1 : options.promptSpan;
+                const handoff = gain * Math.exp(-promptSpan / options.promptTau);
+                shape.gain.setTargetAtTime(0, start + attack, options.promptTau);
+                shape.gain.cancelScheduledValues(start + attack + promptSpan);
+                shape.gain.setValueAtTime(handoff, start + attack + promptSpan);
+                shape.gain.setTargetAtTime(0, start + attack + promptSpan, tau);
+            } else {
+                shape.gain.setTargetAtTime(0, start + attack, tau);
+            }
+            shape.connect(options.destination || session.voice);
+            const stopAtTime = Math.min(session.end, start + attack + tau * 8 + (options.promptSpan || 0));
+            offsets.forEach(function (offset) {
+                const source = ctx.createOscillator();
+                const split = ctx.createGain();
+                source.frequency.value = session.center + offset;
+                split.gain.value = 1 / offsets.length;
+                source.connect(split).connect(shape);
+                source.start(start);
+                source.stop(stopAtTime);
+                session.sources.push(source);
+            });
+        }
+
+        /* A soft raised-cosine tap: symmetric attack and release, no sustain. */
+        function tap(session, options) {
+            const time = options.time;
+            if (time >= SESSION_SECONDS - .01) return;
+            const ctx = session.ctx;
+            const start = session.start + time;
+            const width = options.width === undefined ? .08 : options.width;
+            const gain = options.gain === undefined ? 1 : options.gain;
+            const steps = 32;
+            const curve = new Float32Array(steps);
+            for (let index = 0; index < steps; index += 1) {
+                curve[index] = gain * .5 * (1 - Math.cos(2 * Math.PI * index / (steps - 1)));
+            }
+            const shape = ctx.createGain();
+            shape.gain.setValueAtTime(0, start);
+            shape.gain.setValueCurveAtTime(curve, start, width);
+            shape.connect(options.destination || session.voice);
+            const source = ctx.createOscillator();
+            source.frequency.value = session.center + (options.offset || 0);
+            source.connect(shape);
+            source.start(start);
+            source.stop(Math.min(session.end, start + width + .02));
+            session.sources.push(source);
+        }
+
+        /* Sequential raised-cosine swells on a gain parameter (no overlap). */
+        function scheduleSwells(session, parameter, swells) {
+            parameter.setValueAtTime(0, session.start);
+            swells.forEach(function (swell, swellIndex) {
+                if (swell.time >= SESSION_SECONDS - .01) return;
+                const nextTime = swellIndex + 1 < swells.length ? swells[swellIndex + 1].time : Infinity;
+                const width = Math.min(swell.width, nextTime - swell.time - .005, SESSION_SECONDS - swell.time - .01);
+                const steps = 64;
+                const curve = new Float32Array(steps);
+                const riseShare = swell.riseShare === undefined ? .5 : swell.riseShare;
+                for (let index = 0; index < steps; index += 1) {
+                    const progress = index / (steps - 1);
+                    const phase = progress < riseShare
+                        ? progress / riseShare * .5
+                        : .5 + (progress - riseShare) / (1 - riseShare) * .5;
+                    curve[index] = (swell.gain === undefined ? 1 : swell.gain) * .5 * (1 - Math.cos(2 * Math.PI * phase));
+                }
+                parameter.setValueCurveAtTime(curve, session.start + swell.time, width);
+            });
+        }
+
+        /* Bench 01 rectangular gating, kept only for the reference candidates. */
+        function gateLikeBench01(session, parameter) {
+            const plan = [
+                { offset: 0, duration: 2, period: 1, on: .5 },
+                { offset: 2, duration: 2, period: .5, on: .3 },
+                { offset: 4, duration: 2, period: .25, on: .15 }
+            ];
+            parameter.setValueAtTime(0, session.start);
+            plan.forEach(function (stage) {
+                for (let elapsed = 0; elapsed < stage.duration - .001; elapsed += stage.period) {
+                    const pulseStart = session.start + stage.offset + elapsed;
+                    const edge = Math.min(.04, stage.on / 4);
+                    parameter.setValueAtTime(0, pulseStart);
+                    parameter.linearRampToValueAtTime(1, pulseStart + edge);
+                    parameter.setValueAtTime(1, pulseStart + stage.on - edge);
+                    parameter.linearRampToValueAtTime(0, pulseStart + stage.on);
+                }
+            });
+            parameter.setValueAtTime(0, session.start + SESSION_SECONDS);
+        }
+
+        function gatedVoice(session) {
+            const gate = session.ctx.createGain();
+            gateLikeBench01(session, gate.gain);
+            gate.connect(session.voice);
+            return gate;
+        }
+
+        /* ---------- the sixteen candidates ---------- */
+
+        const variants = [
+            {
+                id: "baseline", name: "Production Beeps", family: "Bench 01 reference / pure gated sine", spread: 0,
+                description: "The shipped alarm's escalating beep cadence on a pure carrier. The effectiveness baseline every new idea must beat.",
+                build: function (s) { oscillator(s, s.center, gatedVoice(s)); }
+            },
+            {
+                id: "warble", name: "Warm Warble", family: "Bench 01 reference / FM sweep", spread: 250,
+                description: "Bench 01's favorite. Kept for comparison: its five-hertz sweep costs ±250 Hz of spectrum.",
+                build: function (s) {
+                    const carrier = oscillator(s, s.center, gatedVoice(s));
+                    addLfo(s, carrier.frequency, 5, 250);
+                }
+            },
+            {
+                id: "hollow", name: "Hollow Ring", family: "Bench 01 reference / 70 Hz beating", spread: 35,
+                description: "Bench 01's narrowest idea — but its ±35 Hz pair beats at 70 Hz, the exact modulation rate the ear scores as maximum roughness.",
+                build: function (s) {
+                    const gate = gatedVoice(s);
+                    oscillator(s, s.center - 35, gate, .5);
+                    oscillator(s, s.center + 35, gate, .5);
+                }
+            },
+            {
+                id: "bowl", name: "Singing Bowl", family: "Struck resonance / 4 Hz slow beat", spread: 2,
+                description: "Struck bowl strikes that ring out and overlap. A ±2 Hz pair breathes at four hertz — the modulation rate the ear finds most flowing.",
+                build: function (s) {
+                    [.05, 1.55, 3.05, 4.15, 5.05, 5.75].forEach(function (time, index) {
+                        strike(s, {
+                            time: time, offsets: [-2, 2], gain: .9 + (index % 2) * .1,
+                            attack: .014, promptTau: .07, promptSpan: .1, tau: 1.15
+                        });
+                    });
+                }
+            },
+            {
+                id: "breath", name: "Breathing Glow", family: "Continuous swell / 4 Hz tremolo", spread: 4,
+                description: "No strikes at all: a glowing tone that inhales and exhales, breathing faster as the minutes pass.",
+                build: function (s) {
+                    const swell = s.ctx.createGain();
+                    swell.connect(s.voice);
+                    const tremolo = s.ctx.createGain();
+                    tremolo.gain.value = .72;
+                    tremolo.connect(swell);
+                    oscillator(s, s.center, tremolo);
+                    addLfo(s, tremolo.gain, 4, .28);
+                    const swells = [];
+                    [[0, 2, 1], [2, 2, .68], [4, 2, .42]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time, width: stage[2] * .96, gain: 1 });
+                        }
+                    });
+                    scheduleSwells(s, swell.gain, swells);
+                }
+            },
+            {
+                id: "tide", name: "Tide", family: "Asymmetric wave swells / ±2 Hz pair", spread: 2,
+                description: "Waves that roll in slowly and recede quickly, arriving more often toward the end. The pair shimmers at four hertz.",
+                build: function (s) {
+                    const swell = s.ctx.createGain();
+                    swell.connect(s.voice);
+                    oscillator(s, s.center - 2, swell, .5);
+                    oscillator(s, s.center + 2, swell, .5);
+                    const swells = [];
+                    [[0, 2, 2], [2, 2, 1.1], [4, 2, .7]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time, width: stage[2] * .94, gain: 1, riseShare: .68 });
+                        }
+                    });
+                    scheduleSwells(s, swell.gain, swells);
+                }
+            },
+            {
+                id: "heart", name: "Heartbeat", family: "Lub-dub taps / single carrier", spread: 0,
+                description: "A resting pulse that gradually becomes a brisk walk. Two soft taps, endlessly familiar, no frequency spread at all.",
+                build: function (s) {
+                    [[0, 2, 1.05], [2, 2, .82], [4, 2, .64]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            tap(s, { time: time, width: .11, gain: 1 });
+                            tap(s, { time: time + .22, width: .09, gain: .72 });
+                        }
+                    });
+                }
+            },
+            {
+                id: "knock", name: "Gentle Knock", family: "Door-knock rhythm / single carrier", spread: 0,
+                description: "Someone quietly knocking to wake you — the most human gesture an alarm can borrow. Knock… knock-knock.",
+                build: function (s) {
+                    [[0, 2, 2, 2], [2, 2, 1.4, 3], [4, 2, 1, 3]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            strike(s, { time: time, tau: .13, attack: .008, gain: 1 });
+                            strike(s, { time: time + .32, tau: .13, attack: .008, gain: .85 });
+                            if (stage[3] === 3) strike(s, { time: time + .5, tau: .13, attack: .008, gain: .9 });
+                        }
+                    });
+                }
+            },
+            {
+                id: "musicbox", name: "Music Box", family: "Waltz rhythm / decaying notes", spread: 12,
+                description: "A tiny waltz played on one note. The rhythm and accents carry the melody the ear cannot resolve at this height.",
+                build: function (s) {
+                    const pattern = [
+                        { at: 0, gain: 1, offset: 0 }, { at: .5, gain: .68, offset: 12 },
+                        { at: .75, gain: .74, offset: -12 }, { at: 1, gain: .62, offset: 12 },
+                        { at: 1.5, gain: .88, offset: 0 }
+                    ];
+                    [0, 2, 4].forEach(function (cycle, stageIndex) {
+                        pattern.forEach(function (note) {
+                            strike(s, { time: cycle + note.at, gain: note.gain, offsets: [note.offset], tau: .32, attack: .008 });
+                        });
+                        if (stageIndex === 2) {
+                            strike(s, { time: cycle + .25, gain: .5, offsets: [12], tau: .22, attack: .008 });
+                            strike(s, { time: cycle + 1.25, gain: .5, offsets: [-12], tau: .22, attack: .008 });
+                        }
+                    });
+                }
+            },
+            {
+                id: "lullaby", name: "Phantom Lullaby", family: "Song rhythm / accent contour", spread: 15,
+                description: "The rhythm and dynamics of a lullaby everyone knows, on a nearly fixed pitch. Your memory supplies the tune.",
+                build: function (s) {
+                    const quarter = .62;
+                    const phrase = [
+                        { beat: 0, gain: .78, offset: 0 }, { beat: 1, gain: .86, offset: 8 },
+                        { beat: 2, gain: 1, offset: 15 }, { beat: 3, gain: .78, offset: 0 }
+                    ];
+                    [0, 1, 2].forEach(function (repeat) {
+                        phrase.forEach(function (note) {
+                            strike(s, {
+                                time: repeat * quarter * 4 * .8 + note.beat * quarter * .8,
+                                gain: note.gain, offsets: [note.offset], tau: .4, attack: .01
+                            });
+                        });
+                    });
+                }
+            },
+            {
+                id: "chime", name: "Distant Chime", family: "Clock strikes / piano-style double decay", spread: 3,
+                description: "A far-away clock striking the hour, faster and closer as time runs out. Prompt strike, long soft aftersound.",
+                build: function (s) {
+                    const times = [.1, 1.6, 3.1, 4.1, 4.85, 5.5];
+                    times.forEach(function (time, index) {
+                        strike(s, {
+                            time: time, offsets: [-3, 3], gain: 1,
+                            attack: .01, promptTau: .06, promptSpan: .09, tau: 1
+                        });
+                        if (index >= 3) strike(s, { time: time + .28, offsets: [-3, 3], gain: .45, attack: .01, tau: .5 });
+                    });
+                }
+            },
+            {
+                id: "echo", name: "Echo Bell", family: "Strike with decaying echoes", spread: 2.5,
+                description: "One bell, heard across a valley: each strike is followed by its own softening echoes, tightening as urgency builds.",
+                build: function (s) {
+                    [[.1, .34], [2.1, .27], [4.1, .2]].forEach(function (event) {
+                        for (let repeat = 0; repeat < 5; repeat += 1) {
+                            strike(s, {
+                                time: event[0] + repeat * event[1], offsets: [-2.5, 2.5],
+                                gain: Math.pow(.58, repeat), attack: .01, tau: .42
+                            });
+                        }
+                    });
+                }
+            },
+            {
+                id: "rain", name: "First Raindrops", family: "Stochastic micro-strikes", spread: 10,
+                description: "Rain starting on a skylight — sparse at first, steady by the end. Every drop is a tiny decaying note within ±10 Hz.",
+                build: function (s) {
+                    const random = seededRandom(0x5eed);
+                    [[0, 2, 2.5], [2, 2, 5], [4, 2, 9]].forEach(function (stage) {
+                        const count = Math.round(stage[1] * stage[2]);
+                        for (let index = 0; index < count; index += 1) {
+                            strike(s, {
+                                time: stage[0] + random() * stage[1],
+                                offsets: [(random() * 2 - 1) * 10],
+                                gain: .35 + random() * .65, attack: .005, tau: .07
+                            });
+                        }
+                    });
+                }
+            },
+            {
+                id: "cricket", name: "Cricket Night", family: "Chirp groups / natural narrowband", spread: 6,
+                description: "Crickets are nature's proof that narrowband can be beautiful: pulse groups on one carrier, chirping faster to urge you up.",
+                build: function (s) {
+                    const random = seededRandom(0x1c71c4e7);
+                    [[0, 2, .72], [2, 2, .52], [4, 2, .4]].forEach(function (stage) {
+                        for (let time = stage[0] + .05; time < stage[0] + stage[1] - .1; time += stage[2]) {
+                            const jitter = (random() - .5) * .06;
+                            const offset = random() < .5 ? 0 : 6;
+                            for (let pulse = 0; pulse < 4; pulse += 1) {
+                                tap(s, {
+                                    time: time + jitter + pulse * .09, width: .05,
+                                    gain: .8 + random() * .2, offset: offset
+                                });
+                            }
+                        }
+                    });
+                }
+            },
+            {
+                id: "whistler", name: "Night Whistler", family: "Slow vibrato / phrase swells", spread: 24,
+                description: "A distant, absent-minded whistler: gentle five-and-a-half-hertz vibrato inside slow phrases. Singing, not signaling.",
+                build: function (s) {
+                    const swell = s.ctx.createGain();
+                    swell.connect(s.voice);
+                    const carrier = oscillator(s, s.center, swell, .95);
+                    addLfo(s, carrier.frequency, 5.5, 18);
+                    const swells = [];
+                    [[0, 2, 1.8], [2, 2, 1.2], [4, 2, .8]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time + .05, width: stage[2] * .82, gain: 1, riseShare: .42 });
+                        }
+                    });
+                    scheduleSwells(s, swell.gain, swells);
+                }
+            },
+            {
+                id: "aurora", name: "Aurora Drift", family: "Slow wander / 3.5 Hz tremolo", spread: 8,
+                description: "The most ambient theory: a tone that drifts like light on a ceiling, shimmering softly, never sitting still, never jumping.",
+                build: function (s) {
+                    const swell = s.ctx.createGain();
+                    swell.connect(s.voice);
+                    const tremolo = s.ctx.createGain();
+                    tremolo.gain.value = .78;
+                    tremolo.connect(swell);
+                    const carrier = oscillator(s, s.center, tremolo);
+                    addLfo(s, tremolo.gain, 3.5, .22);
+                    const random = seededRandom(0xa040a);
+                    carrier.frequency.setValueAtTime(s.center, s.start);
+                    for (let time = .5; time <= SESSION_SECONDS; time += .5) {
+                        carrier.frequency.linearRampToValueAtTime(s.center + (random() * 2 - 1) * 8, s.start + time);
+                    }
+                    scheduleSwells(s, swell.gain, [
+                        { time: 0, width: 1.9, gain: 1 }, { time: 2, width: 1.9, gain: 1 },
+                        { time: 4, width: .92, gain: 1 }, { time: 5, width: .92, gain: 1 }
+                    ]);
+                }
+            }
+        ];
+
+        /* ---------- shared session plumbing ---------- */
+
+        function connectSessionChain(session, levelScale) {
+            const ctx = session.ctx;
+            const master = ctx.createGain();
+            const output = ctx.createGain();
+            const limiter = ctx.createDynamicsCompressor();
+            output.gain.value = 1;
+            limiter.threshold.value = -8;
+            limiter.knee.value = 0;
+            limiter.ratio.value = 20;
+            limiter.attack.value = .003;
+            limiter.release.value = .08;
+            master.gain.setValueAtTime(stagePlan[0].level * levelScale, session.start);
+            stagePlan.slice(1).forEach(function (stage) {
+                master.gain.setValueAtTime(stageLevelAt(stage.at - .01) * levelScale, session.start + stage.at - .06);
+                master.gain.linearRampToValueAtTime(stage.level * levelScale, session.start + stage.at);
+            });
+            session.voice.connect(master).connect(output).connect(limiter).connect(ctx.destination);
+            session.output = output;
+            return session;
+        }
+
+        function makeSession(ctx, center, start) {
+            return {
+                ctx: ctx, start: start, end: start + SESSION_SECONDS + .5,
+                center: center, sources: [], voice: ctx.createGain(), timer: null
+            };
+        }
+
+        function ensureContext() {
+            if (!AudioContextType) return Promise.reject(new Error("This browser does not support Web Audio."));
+            audioContext = audioContext || new AudioContextType();
+            return audioContext.resume().then(function () { return audioContext; });
+        }
+
+        function stopAll(announce) {
+            if (!activeSession) return;
+            const session = activeSession;
+            activeSession = null;
+            clearTimeout(session.timer);
+            const now = session.ctx.currentTime;
+            session.output.gain.cancelScheduledValues(now);
+            session.output.gain.setValueAtTime(session.output.gain.value, now);
+            session.output.gain.linearRampToValueAtTime(0, now + .035);
+            setTimeout(function () {
+                session.sources.forEach(function (source) {
+                    try { source.stop(); } catch (error) { /* already stopped */ }
+                });
+            }, 50);
+            document.body.classList.remove("is-playing");
+            document.querySelectorAll(".sound-card.is-playing").forEach(function (card) { card.classList.remove("is-playing"); });
+            benchState.textContent = announce === false ? "Bench ready — nothing playing" : "Stopped — bench ready";
+        }
+
+        function play(variant, center, card, mode) {
+            stopAll(false);
+            ensureContext().then(function (ctx) {
+                const session = makeSession(ctx, center, ctx.currentTime + .04);
+                connectSessionChain(session, Number(testLevel.value) / 100);
+                variant.build(session);
+                activeSession = session;
+                document.body.classList.add("is-playing");
+                card.classList.add("is-playing");
+                benchState.textContent = variant.name + " — " + formatFrequency(center) + " " + mode;
+                session.timer = setTimeout(function () { stopAll(false); }, (SESSION_SECONDS + .7) * 1000);
+            }).catch(function (error) {
+                showToast(error.message || "The sound could not be started.");
+            });
+        }
+
+        /* ---------- offline spectrum audit (console: labAudit()) ---------- */
+
+        function fftRadix2(real, imag) {
+            const n = real.length;
+            for (let i = 1, j = 0; i < n; i += 1) {
+                let bit = n >> 1;
+                for (; j & bit; bit >>= 1) j ^= bit;
+                j ^= bit;
+                if (i < j) {
+                    let swap = real[i]; real[i] = real[j]; real[j] = swap;
+                    swap = imag[i]; imag[i] = imag[j]; imag[j] = swap;
+                }
+            }
+            for (let length = 2; length <= n; length <<= 1) {
+                const angle = -2 * Math.PI / length;
+                const half = length >> 1;
+                for (let i = 0; i < n; i += length) {
+                    for (let j = 0; j < half; j += 1) {
+                        const cos = Math.cos(angle * j);
+                        const sin = Math.sin(angle * j);
+                        const reB = real[i + j + half] * cos - imag[i + j + half] * sin;
+                        const imB = real[i + j + half] * sin + imag[i + j + half] * cos;
+                        real[i + j + half] = real[i + j] - reB;
+                        imag[i + j + half] = imag[i + j] - imB;
+                        real[i + j] += reB;
+                        imag[i + j] += imB;
+                    }
+                }
+            }
+        }
+
+        function auditOne(variant, center) {
+            const sampleRate = 48000;
+            const seconds = SESSION_SECONDS + .12;
+            const ctx = new OfflineAudioContext(1, Math.round(sampleRate * seconds), sampleRate);
+            const session = makeSession(ctx, center, 0);
+            connectSessionChain(session, 1);
+            variant.build(session);
+            return ctx.startRendering().then(function (buffer) {
+                const data = buffer.getChannelData(0);
+                const size = 65536;
+                const hop = size / 2;
+                const spectrum = new Float64Array(size / 2);
+                const window = new Float64Array(size);
+                for (let i = 0; i < size; i += 1) window[i] = .5 * (1 - Math.cos(2 * Math.PI * i / (size - 1)));
+                let frames = 0;
+                for (let startIndex = 0; startIndex + size <= data.length; startIndex += hop) {
+                    const real = new Float64Array(size);
+                    const imag = new Float64Array(size);
+                    for (let i = 0; i < size; i += 1) real[i] = data[startIndex + i] * window[i];
+                    fftRadix2(real, imag);
+                    for (let bin = 0; bin < size / 2; bin += 1) {
+                        spectrum[bin] += real[bin] * real[bin] + imag[bin] * imag[bin];
+                    }
+                    frames += 1;
+                }
+                const binHz = sampleRate / size;
+                let total = 0, peak = 0, peakBin = 0;
+                let below13k = 0, out1k = 0, out200 = 0;
+                for (let bin = 1; bin < size / 2; bin += 1) {
+                    const power = spectrum[bin] / frames;
+                    const frequencyHz = bin * binHz;
+                    total += power;
+                    if (power > peak) { peak = power; peakBin = bin; }
+                    if (frequencyHz < 13000 && power > below13k) below13k = power;
+                    if (Math.abs(frequencyHz - center) > 1000) out1k += power;
+                    if (Math.abs(frequencyHz - center) > 200) out200 += power;
+                }
+                let sumSquares = 0;
+                for (let i = 0; i < data.length; i += 1) sumSquares += data[i] * data[i];
+                const decibels = function (ratio) { return ratio > 0 ? (10 * Math.log10(ratio)).toFixed(1) : "-inf"; };
+                return {
+                    id: variant.id,
+                    name: variant.name,
+                    peakHz: Math.round(peakBin * binHz),
+                    below13kDb: decibels(below13k / peak),
+                    out1kDb: decibels(out1k / total),
+                    out200Db: decibels(out200 / total),
+                    rmsDb: (20 * Math.log10(Math.sqrt(sumSquares / data.length) + 1e-12)).toFixed(1)
+                };
+            });
+        }
+
+        window.labAudit = function (center) {
+            const anchor = center || 14500;
+            let chain = Promise.resolve([]);
+            variants.forEach(function (variant) {
+                chain = chain.then(function (results) {
+                    return auditOne(variant, anchor).then(function (result) {
+                        results.push(result);
+                        return results;
+                    });
+                });
+            });
+            return chain.then(function (results) {
+                if (console.table) console.table(results);
+                return results;
+            });
+        };
+
+        /* ---------- UI plumbing ---------- */
+
+        const stored = JSON.parse(localStorage.getItem("couples-alarm-tone-lab-v2") || "{}");
+        const decisions = {
+            best: stored.best || null,
+            heard: new Set(stored.heard || []),
+            rejected: new Set(stored.rejected || [])
+        };
+        notes.value = stored.notes || "";
+
+        function formatFrequency(value) { return (Number(value) / 1000).toFixed(1) + " kHz"; }
+        function make(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        function buildCards() {
+            variants.forEach(function (variant, index) {
+                const card = make("article", "sound-card");
+                card.dataset.variant = variant.id;
+                card.style.setProperty("--scope-width", Math.min(.9, .2 + variant.spread / 1000));
+
+                const meta = make("div", "card-meta");
+                meta.append(make("span", "card-number", String(index + 1).padStart(2, "0")));
+                meta.append(make("span", "band-badge", "±" + variant.spread + " Hz"));
+                card.append(meta);
+                card.append(make("h3", "", variant.name));
+                card.append(make("p", "family", variant.family));
+                card.append(make("p", "description", variant.description));
+                card.append(make("div", "scope"));
+
+                const playRow = make("div", "play-row");
+                const playButton = make("button", "play-button", "Play");
+                playButton.type = "button";
+                playButton.dataset.play = "audible";
+                playButton.append(make("small", "frequency-label", "at 12.0 kHz"));
+                const controlButton = make("button", "play-button control", "Control");
+                controlButton.type = "button";
+                controlButton.dataset.play = "control";
+                controlButton.append(make("small", "control-label", "at 14.5 kHz"));
+                playRow.append(playButton, controlButton);
+                card.append(playRow);
+
+                const verdict = make("div", "verdict-row");
+                [["best", "★ Best alarm"], ["heard", "◉ Heard high"], ["reject", "× Reject"]].forEach(function (item) {
+                    const button = make("button", "verdict-button", item[1]);
+                    button.type = "button";
+                    button.dataset.decision = item[0];
+                    button.setAttribute("aria-pressed", "false");
+                    verdict.append(button);
+                });
+                card.append(verdict);
+                cardGrid.append(card);
+            });
+        }
+
+        function namesFor(set) {
+            return variants.filter(function (variant) { return set.has(variant.id); }).map(function (variant) { return variant.name; });
+        }
+
+        function persist() {
+            localStorage.setItem("couples-alarm-tone-lab-v2", JSON.stringify({
+                best: decisions.best,
+                heard: Array.from(decisions.heard),
+                rejected: Array.from(decisions.rejected),
+                notes: notes.value
+            }));
+        }
+
+        function updateResults() {
+            document.querySelectorAll(".sound-card").forEach(function (card) {
+                const id = card.dataset.variant;
+                card.classList.toggle("is-best", decisions.best === id);
+                card.classList.toggle("is-rejected", decisions.rejected.has(id));
+                card.querySelector('[data-decision="best"]').setAttribute("aria-pressed", String(decisions.best === id));
+                card.querySelector('[data-decision="heard"]').setAttribute("aria-pressed", String(decisions.heard.has(id)));
+                card.querySelector('[data-decision="reject"]').setAttribute("aria-pressed", String(decisions.rejected.has(id)));
+            });
+            const best = variants.find(function (variant) { return variant.id === decisions.best; });
+            document.querySelector("#bestResult").textContent = best ? best.name : "None selected";
+            document.querySelector("#controlResult").textContent = namesFor(decisions.heard).join(", ") || "None flagged";
+            document.querySelector("#rejectedResult").textContent = namesFor(decisions.rejected).join(", ") || "None rejected";
+            persist();
+        }
+
+        function updateControls() {
+            document.querySelector("#audibleOutput").value = formatFrequency(audibleFrequency.value);
+            document.querySelector("#controlOutput").value = formatFrequency(controlFrequency.value);
+            document.querySelector("#levelOutput").value = testLevel.value + "%";
+            document.querySelector("#setupResult").textContent = formatFrequency(audibleFrequency.value) + " audible / " + formatFrequency(controlFrequency.value) + " control / " + testLevel.value + "% relative level";
+            document.querySelector("#dialValue").textContent = (Number(audibleFrequency.value) / 1000).toFixed(1);
+            const angle = -110 + ((Number(audibleFrequency.value) - 8500) / 9000) * 220;
+            document.querySelector("#dial").style.setProperty("--dial-angle", angle + "deg");
+            document.querySelectorAll(".frequency-label").forEach(function (label) { label.textContent = "at " + formatFrequency(audibleFrequency.value); });
+            document.querySelectorAll(".control-label").forEach(function (label) { label.textContent = "at " + formatFrequency(controlFrequency.value); });
+            if (activeSession) stopAll();
+        }
+
+        function resultsText() {
+            const best = variants.find(function (variant) { return variant.id === decisions.best; });
+            return [
+                "Couples Alarm Tone Lab v2 (musical narrowband)",
+                "Audible anchor: " + formatFrequency(audibleFrequency.value),
+                "Inaudible control: " + formatFrequency(controlFrequency.value),
+                "Relative lab level: " + testLevel.value + "% (not calibrated SPL)",
+                "Best alarm: " + (best ? best.name : "None"),
+                "Heard at control: " + (namesFor(decisions.heard).join(", ") || "None"),
+                "Rejected: " + (namesFor(decisions.rejected).join(", ") || "None"),
+                "Notes: " + (notes.value.trim() || "None")
+            ].join("\n");
+        }
+
+        function showToast(message) {
+            clearTimeout(toastTimer);
+            toast.textContent = message;
+            toast.classList.add("visible");
+            toastTimer = setTimeout(function () { toast.classList.remove("visible"); }, 2400);
+        }
+
+        buildCards();
+        updateControls();
+        updateResults();
+
+        cardGrid.addEventListener("click", function (event) {
+            const button = event.target.closest("button");
+            const card = event.target.closest(".sound-card");
+            if (!button || !card) return;
+            const variant = variants.find(function (candidate) { return candidate.id === card.dataset.variant; });
+            if (button.dataset.play) {
+                const audible = button.dataset.play === "audible";
+                play(variant, Number(audible ? audibleFrequency.value : controlFrequency.value), card, audible ? "audible anchor" : "control");
+                return;
+            }
+            if (button.dataset.decision === "best") {
+                decisions.best = decisions.best === variant.id ? null : variant.id;
+                decisions.rejected.delete(variant.id);
+            } else if (button.dataset.decision === "heard") {
+                decisions.heard.has(variant.id) ? decisions.heard.delete(variant.id) : decisions.heard.add(variant.id);
+            } else if (button.dataset.decision === "reject") {
+                decisions.rejected.has(variant.id) ? decisions.rejected.delete(variant.id) : decisions.rejected.add(variant.id);
+                if (decisions.best === variant.id) decisions.best = null;
+            }
+            updateResults();
+        });
+
+        [audibleFrequency, controlFrequency, testLevel].forEach(function (input) { input.addEventListener("input", updateControls); });
+        document.querySelector("#stopAll").addEventListener("click", function () { stopAll(); });
+        document.querySelector("#copyResults").addEventListener("click", function () {
+            const text = resultsText();
+            const fallback = function () {
+                const field = document.createElement("textarea");
+                field.value = text;
+                document.body.append(field);
+                field.select();
+                document.execCommand("copy");
+                field.remove();
+                showToast("Results copied — paste them back into Claude.");
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    showToast("Results copied — paste them back into Claude.");
+                }).catch(fallback);
+            } else {
+                fallback();
+            }
+        });
+        document.querySelector("#clearResults").addEventListener("click", function () {
+            decisions.best = null;
+            decisions.heard.clear();
+            decisions.rejected.clear();
+            notes.value = "";
+            updateResults();
+            showToast("Choices cleared.");
+        });
+        notes.addEventListener("input", persist);
+        window.addEventListener("pagehide", function () { stopAll(false); });
+    </script>
+</body>
+</html>

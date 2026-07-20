@@ -225,15 +225,53 @@
         3 — Audition the sounds at that frequency and vote. Then play the winner with both of you in the room, phone at its real bedside spot.</p>
 
         <details>
-            <summary>Archive — earlier experiments</summary>
-            <ul id="archive-v1"></ul>
-            <ul>
-                <li>Texture variations (same method as the good three, different costumes):
-                    <span id="archive-var"></span></li>
-            </ul>
+            <summary>The vault — every sound ever made, nothing retired</summary>
+            <p class="chip-note">Standing rule for this project: sounds only get reorganized, never deleted. Everything below still follows the frequency picker.</p>
+
+            <div class="row">
+                <div class="sound">
+                    <div class="name">Night rain <span class="tag">texture</span></div>
+                    <div class="desc">Steady rain through a window with closer drops on the sill.</div>
+                </div>
+                <audio controls preload="none" data-sound="rain"></audio>
+            </div>
+            <div class="row">
+                <div class="sound">
+                    <div class="name">Crickets <span class="tag">texture</span></div>
+                    <div class="desc">Chirp groups on a narrow carrier, quickening toward wake-up.</div>
+                </div>
+                <audio controls preload="none" data-sound="crickets"></audio>
+            </div>
+            <div class="row">
+                <div class="sound">
+                    <div class="name">Gentle knock <span class="tag">texture</span></div>
+                    <div class="desc">Someone quietly knocking to wake you — knock… knock-knock.</div>
+                </div>
+                <audio controls preload="none" data-sound="knock"></audio>
+            </div>
+            <div class="row">
+                <div class="sound">
+                    <div class="name">Beacon <span class="tag">texture</span></div>
+                    <div class="desc">A slow sweeping pulse, like a lighthouse passing over the room.</div>
+                </div>
+                <audio controls preload="none" data-sound="beacon"></audio>
+            </div>
+            <div class="row">
+                <div class="sound">
+                    <div class="name">v1 full alarm <span class="tag">siren included</span></div>
+                    <div class="desc">The original four-phase design. Its final siren phase was rejected as painful — kept here for reference and comparison.</div>
+                </div>
+                <audio controls preload="none" data-sound="alarm"></audio>
+            </div>
         </details>
 
-        <p>Live synthesizer bench still available: <a href="tone-lab.html">Tone Lab — color bench</a>.</p>
+        <h2>Live synthesizer benches</h2>
+        <p>Every experimental variant ever built, playable at any frequency you like — about forty-five candidates across three benches. Nothing here is retired either.</p>
+        <ul>
+            <li><a href="tone-lab-v2.html">Bench 02 — tonal</a>: singing bowl, tide, music box, distant chime, echo bell, night whistler, aurora drift and more (16 variants).</li>
+            <li><a href="tone-lab-v3.html">Bench 03 — texture</a>: steam, surf, hi-hat groove, shaker, brushed cymbal, sparkler, sea foam, night train, glitter (16 variants).</li>
+            <li><a href="tone-lab.html">Bench 04 — color</a>: motor purr, power hum, phantom melody, siren hum, jet stream, bubbling brook, whisper, fireside (13 variants).</li>
+        </ul>
 
         <footer>Couples Alarm experiment · static audio, no accounts, no analytics · July 2026</footer>
     </main>
@@ -276,18 +314,6 @@
         players.forEach((p) =>
             p.addEventListener("play", () =>
                 players.forEach((q) => { if (q !== p) q.pause(); })));
-
-        const v1 = document.getElementById("archive-v1");
-        FREQS.forEach((f) => {
-            const li = document.createElement("li");
-            li.innerHTML = '<a href="audio/alarm-' + f + 'hz.wav">v1 full alarm (siren included) @ ' + label(f) + "</a>";
-            v1.appendChild(li);
-        });
-        const variations = ["rain", "crickets", "knock", "beacon"];
-        document.getElementById("archive-var").innerHTML = variations
-            .map((v) => FREQS.map((f) =>
-                '<a href="audio/' + v + "-" + f + 'hz.wav">' + v + " @ " + label(f) + "</a>").join(" · "))
-            .join("<br>");
 
         setFreq(10000);
     </script>
