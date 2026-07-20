@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex">
     <link rel="icon" href="data:,">
-    <title>Couples Alarm — Selective Alarm Test</title>
+    <title>Couples Alarm — Sound Library</title>
     <style>
         :root {
             --ink: #eee6d6;
@@ -60,6 +60,23 @@
             background: rgb(255 193 93 / 7%);
         }
         .safety strong { color: var(--amber); }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+        .chips button {
+            padding: 9px 15px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .95rem;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .chips button.active {
+            border-color: var(--ember);
+            color: var(--ember);
+            font-weight: 700;
+        }
+        .chip-note { color: var(--muted); font-size: .85rem; }
         .row {
             display: flex;
             flex-wrap: wrap;
@@ -72,19 +89,23 @@
             background: var(--panel);
         }
         .row.hero { border-color: var(--ember); }
-        .frequency {
-            min-width: 7.5rem;
-            font-family: Menlo, Monaco, monospace;
-            font-size: 1.05rem;
+        .sound { flex: 1 1 14rem; }
+        .sound .name { font-weight: 600; }
+        .sound .name .tag {
+            margin-left: 8px;
             color: var(--amber);
-            font-variant-numeric: tabular-nums;
+            font-family: Menlo, Monaco, monospace;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
         }
-        .who { flex: 1 1 12rem; color: var(--muted); font-size: .85rem; }
+        .sound .desc { color: var(--muted); font-size: .85rem; }
         audio { width: min(100%, 17rem); height: 40px; }
-        .phases { margin: 8px 0 0; padding-left: 1.2rem; color: var(--muted); }
-        .phases li { margin: 4px 0; }
-        .phases strong { color: var(--ink); font-weight: 600; }
         a { color: var(--mint); }
+        details { margin-top: 36px; color: var(--muted); font-size: .9rem; }
+        details summary { cursor: pointer; }
+        details ul { margin: 8px 0; }
+        details li { margin: 3px 0; }
         footer {
             margin-top: 48px;
             color: var(--muted);
@@ -95,40 +116,144 @@
 </head>
 <body>
     <main>
-        <div class="eyebrow">Couples Alarm / Field test</div>
-        <h1>One alarm.<br>Only one of you can <em>hear</em> it.</h1>
-        <p>The same 24-second alarm, rendered at seven frequencies. Play the ladder from the top: the highest row you can still hear is your personal ceiling. Pick an alarm frequency the intended waker hears clearly and that sits safely above the partner's ceiling — that's the whole trick.</p>
+        <div class="eyebrow">Couples Alarm / Sound library</div>
+        <h1>Pick a frequency.<br>Pick a <em>sound</em>.</h1>
+        <p>Every sound below exists at all seven frequencies — separate files, one sound each. What you hear at 10&nbsp;kHz is exactly what a good-hearing partner gets from the same sound at 14.5&nbsp;kHz. Pick your frequency first; every player on the page follows it.</p>
 
         <div class="safety">
-            <p><strong>Volume warning — read first.</strong> If a row is silent for you, do <strong>not</strong> turn the volume up to "find" it. Someone (or some pet) nearby with better high-frequency hearing receives it at full strength invisibly to you. Set volume to a comfortable level on the 10 kHz row first, then keep it there for every other row. No headphones.</p>
+            <p><strong>Volume warning — read first.</strong> If a sound is silent for you, do <strong>not</strong> turn the volume up to "find" it. Someone (or some pet) nearby with better high-frequency hearing receives it at full strength invisibly to you. Set volume to a comfortable level at 10&nbsp;kHz first, then keep it there for every frequency. No headphones, except for Orbit.</p>
         </div>
 
-        <h2>What you're listening to</h2>
-        <ol class="phases">
-            <li><strong>0–6 s · Breathing</strong> — soft swells of air, the gentle start.</li>
-            <li><strong>6–12 s · Motor purr</strong> — a low purr that exists only in your head: it's made from envelope timing, not low frequencies.</li>
-            <li><strong>12–18 s · Heartbeat hum</strong> — a phantom hum arriving as a lub-dub.</li>
-            <li><strong>18–24 s · Siren hum</strong> — the perceived pitch swoops like a distant siren. Wake-up-now mode.</li>
-        </ol>
-        <p style="color: var(--muted); font-size: .9rem;">Every version keeps all of its energy within ±400 Hz of its labeled frequency — the 14.5 kHz render has nothing below 14.1 kHz at all (−160 dB below 10 kHz).</p>
+        <h2>Frequency</h2>
+        <div class="chips" id="chips"></div>
+        <p class="chip-note" id="chip-note"></p>
 
-        <h2>The ladder</h2>
-        <div class="row"><span class="frequency">10.0 kHz</span><span class="who">Most adults hear this — your loudness reference</span><audio controls preload="none" src="audio/alarm-10000hz.wav"></audio></div>
-        <div class="row"><span class="frequency">11.0 kHz</span><span class="who">Still widely audible</span><audio controls preload="none" src="audio/alarm-11000hz.wav"></audio></div>
-        <div class="row"><span class="frequency">12.0 kHz</span><span class="who">Some adults start losing this</span><audio controls preload="none" src="audio/alarm-12000hz.wav"></audio></div>
-        <div class="row"><span class="frequency">13.0 kHz</span><span class="who">Many adults can't hear this</span><audio controls preload="none" src="audio/alarm-13000hz.wav"></audio></div>
-        <div class="row"><span class="frequency">14.0 kHz</span><span class="who">Mostly younger or high-frequency-sensitive ears</span><audio controls preload="none" src="audio/alarm-14000hz.wav"></audio></div>
-        <div class="row hero"><span class="frequency">14.5 kHz</span><span class="who">The target selective alarm</span><audio controls preload="none" src="audio/alarm-14500hz.wav"></audio></div>
-        <div class="row"><span class="frequency">15.0 kHz</span><span class="who">Extra headroom above the target</span><audio controls preload="none" src="audio/alarm-15000hz.wav"></audio></div>
+        <h2>⭐ Saved favorite</h2>
+        <div class="row hero">
+            <div class="sound">
+                <div class="name">Favorite alarm <span class="tag">saved · 24 s</span></div>
+                <div class="desc">Breathing → motor purr → heartbeat that accelerates. The painful siren phase is gone; urgency now comes from the quickening beat. (The original with the siren is in the archive below.)</div>
+            </div>
+            <audio controls preload="none" data-sound="favorite"></audio>
+        </div>
+
+        <h2>The good three, solo</h2>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Breathing</div>
+                <div class="desc">Soft swells of air. The gentlest possible onset.</div>
+            </div>
+            <audio controls preload="none" data-sound="breathing"></audio>
+        </div>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Motor purr</div>
+                <div class="desc">The band's envelope flutters 28×/s; your brain builds a low purr from the timing.</div>
+            </div>
+            <audio controls preload="none" data-sound="purr"></audio>
+        </div>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Heartbeat hum</div>
+                <div class="desc">A phantom 100 Hz hum arriving as a lub-dub.</div>
+            </div>
+            <audio controls preload="none" data-sound="heartbeat"></audio>
+        </div>
+
+        <h2>New methods — different physics, not variations</h2>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Ghost voice <span class="tag">vocoder</span></div>
+                <div class="desc">A real spoken phrase — “Wake up. Wake up. It’s time to get up.” — noise-vocoded into the band, the way cochlear implants carry speech. A whispering voice with nothing below the band.</div>
+            </div>
+            <audio controls preload="none" data-sound="voice"></audio>
+        </div>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Difference melody <span class="tag">in-ear tone</span></div>
+                <div class="desc">Two pure tones a few hundred Hz apart. Your cochlea's own nonlinearity manufactures a faint low arpeggio (C–E–G–C) that is not in the air at all. Experimental — needs decent volume to bloom.</div>
+            </div>
+            <audio controls preload="none" data-sound="duet"></audio>
+        </div>
+        <div class="row">
+            <div class="sound">
+                <div class="name">Orbit <span class="tag">stereo · motion</span></div>
+                <div class="desc">The band slowly circles left ↔ right, speeding up. Salience from your motion detectors, not from spectrum. Needs stereo: headphones or the phone held sideways.</div>
+            </div>
+            <audio controls preload="none" data-sound="orbit"></audio>
+        </div>
 
         <h2>How to run the couple test</h2>
-        <p>1 — Each of you, separately, plays the ladder top to bottom at the fixed comfortable volume and notes the last row you can hear.<br>
-        2 — The alarm frequency should be one the waker hears clearly and the sleeper's ceiling is comfortably below (at least 1 kHz of gap is ideal).<br>
-        3 — Then play that row with both of you in the room, phone at its real bedside spot: the waker should hear it plainly, the sleeper nothing.</p>
+        <p>1 — Each of you, separately: set a comfortable volume at 10 kHz, then step the frequency up and note where each sound disappears for you.<br>
+        2 — Pick the frequency the waker hears clearly and the sleeper's ceiling is comfortably below (≥ 1 kHz of gap is ideal).<br>
+        3 — Audition the sounds at that frequency and vote. Then play the winner with both of you in the room, phone at its real bedside spot.</p>
 
-        <p>Want to experiment with other sound characters at any frequency? The live synthesizer bench is here: <a href="tone-lab.html">Tone Lab — color bench</a>.</p>
+        <details>
+            <summary>Archive — earlier experiments</summary>
+            <ul id="archive-v1"></ul>
+            <ul>
+                <li>Texture variations (same method as the good three, different costumes):
+                    <span id="archive-var"></span></li>
+            </ul>
+        </details>
+
+        <p>Live synthesizer bench still available: <a href="tone-lab.html">Tone Lab — color bench</a>.</p>
 
         <footer>Couples Alarm experiment · static audio, no accounts, no analytics · July 2026</footer>
     </main>
+    <script>
+        const FREQS = [10000, 11000, 12000, 13000, 14000, 14500, 15000];
+        const NOTES = {
+            10000: "Most adults hear this — your loudness reference.",
+            11000: "Still widely audible.",
+            12000: "Some adults start losing this.",
+            13000: "Many adults can't hear this.",
+            14000: "Mostly younger or high-frequency-sensitive ears.",
+            14500: "The target selective alarm.",
+            15000: "Extra headroom above the target.",
+        };
+        const label = (f) => (f / 1000).toFixed(f % 1000 ? 1 : 0) + " kHz";
+        const players = document.querySelectorAll("audio[data-sound]");
+        const note = document.getElementById("chip-note");
+        const chipHost = document.getElementById("chips");
+
+        function setFreq(f) {
+            document.querySelectorAll("#chips button").forEach((b) =>
+                b.classList.toggle("active", Number(b.dataset.f) === f));
+            note.textContent = NOTES[f];
+            players.forEach((p) => {
+                p.pause();
+                p.removeAttribute("src");
+                p.setAttribute("src", "audio/" + p.dataset.sound + "-" + f + "hz.wav");
+                p.load();
+            });
+        }
+
+        FREQS.forEach((f) => {
+            const b = document.createElement("button");
+            b.textContent = label(f);
+            b.dataset.f = f;
+            b.addEventListener("click", () => setFreq(f));
+            chipHost.appendChild(b);
+        });
+
+        players.forEach((p) =>
+            p.addEventListener("play", () =>
+                players.forEach((q) => { if (q !== p) q.pause(); })));
+
+        const v1 = document.getElementById("archive-v1");
+        FREQS.forEach((f) => {
+            const li = document.createElement("li");
+            li.innerHTML = '<a href="audio/alarm-' + f + 'hz.wav">v1 full alarm (siren included) @ ' + label(f) + "</a>";
+            v1.appendChild(li);
+        });
+        const variations = ["rain", "crickets", "knock", "beacon"];
+        document.getElementById("archive-var").innerHTML = variations
+            .map((v) => FREQS.map((f) =>
+                '<a href="audio/' + v + "-" + f + 'hz.wav">' + v + " @ " + label(f) + "</a>").join(" · "))
+            .join("<br>");
+
+        setFreq(10000);
+    </script>
 </body>
 </html>
