@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="data:,">
+    <title>Couples Alarm — Tone Lab v4 · Color Bench</title>
+    <style>
+        :root {
+            --ink: #eee6d6;
+            --muted: #a09b91;
+            --night: #101415;
+            --panel: #191f20;
+            --line: #3c4341;
+            --ember: #ff7138;
+            --amber: #ffc15d;
+            --mint: #84d6ae;
+            --danger: #ff8077;
+        }
+
+        * { box-sizing: border-box; }
+        html { background: var(--night); scroll-behavior: smooth; }
+        body {
+            min-width: 320px;
+            margin: 0;
+            color: var(--ink);
+            background:
+                linear-gradient(rgb(255 255 255 / 2%) 1px, transparent 1px),
+                linear-gradient(90deg, rgb(255 255 255 / 1.5%) 1px, transparent 1px),
+                radial-gradient(circle at 88% 0%, rgb(255 113 56 / 12%), transparent 32rem),
+                var(--night);
+            background-size: 36px 36px, 36px 36px, auto, auto;
+            font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        button, input, textarea { font: inherit; }
+        button { color: inherit; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--amber);
+            outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: fixed;
+            z-index: 100;
+            top: 12px;
+            left: 12px;
+            padding: 10px 14px;
+            color: var(--night);
+            background: var(--amber);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-160%);
+        }
+        .skip-link:focus { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .shell { width: min(1480px, calc(100% - 32px)); margin: 0 auto; }
+
+        .masthead {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);
+            gap: clamp(32px, 6vw, 100px);
+            align-items: end;
+            min-height: 76vh;
+            padding: 72px 0 48px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .eyebrow, .tiny-label, .card-number, .band-badge {
+            font-family: Menlo, Monaco, monospace;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+        .eyebrow { display: flex; gap: 12px; align-items: center; color: var(--amber); }
+        .eyebrow::before { width: 42px; height: 2px; background: currentColor; content: ""; }
+
+        h1, h2, h3 {
+            font-family: "Bodoni 72", Didot, "Times New Roman", serif;
+            font-weight: 400;
+        }
+        h1 {
+            max-width: 920px;
+            margin: 24px 0 28px;
+            font-size: clamp(4rem, 9.4vw, 9.5rem);
+            letter-spacing: -.07em;
+            line-height: .82;
+        }
+        h1 em { color: var(--ember); font-weight: 400; }
+        .lede { max-width: 720px; margin: 0; color: #ccc4b5; font-size: clamp(1rem, 1.7vw, 1.3rem); }
+
+        .safety {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 14px;
+            margin-top: 30px;
+            padding: 17px 19px;
+            border: 1px solid rgb(255 193 93 / 40%);
+            background: rgb(255 193 93 / 6%);
+        }
+        .safety p { margin: 0; }
+        .safety strong { color: var(--amber); }
+
+        .dial-panel {
+            padding: 28px;
+            border: 1px solid var(--line);
+            background: linear-gradient(145deg, #222a2a, #131819);
+            box-shadow: 0 28px 80px rgb(0 0 0 / 35%);
+        }
+        .dial {
+            display: grid;
+            width: min(100%, 300px);
+            aspect-ratio: 1;
+            margin: 12px auto 28px;
+            place-items: center;
+            border: 1px solid #555c59;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, #171c1d 0 45%, transparent 46%),
+                repeating-conic-gradient(from -110deg, var(--amber) 0 1deg, transparent 1deg 8deg),
+                radial-gradient(circle, #303737, #151a1b 70%);
+            box-shadow: inset 0 0 40px rgb(0 0 0 / 70%), 0 18px 30px rgb(0 0 0 / 28%);
+        }
+        .dial::before {
+            width: 32%;
+            height: 3px;
+            border-radius: 99px;
+            background: var(--ember);
+            box-shadow: 0 0 16px rgb(255 113 56 / 65%);
+            content: "";
+            transform: translateX(-42%) rotate(var(--dial-angle, -20deg));
+            transform-origin: 92% 50%;
+            transition: transform 220ms ease;
+        }
+        .dial-readout {
+            display: grid;
+            width: 43%;
+            aspect-ratio: 1;
+            margin-top: -43%;
+            place-items: center;
+            border: 1px solid #414847;
+            border-radius: 50%;
+            background: #0e1213;
+            font-family: Menlo, Monaco, monospace;
+            font-size: clamp(1rem, 3vw, 1.55rem);
+            font-variant-numeric: tabular-nums;
+        }
+        .dial-readout small {
+            display: block;
+            margin-top: -28px;
+            color: var(--muted);
+            font-size: .54rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .bench-state {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .75rem;
+        }
+        .state-lamp { width: 10px; height: 10px; border-radius: 50%; background: #5a605e; }
+        body.is-playing .state-lamp {
+            background: var(--mint);
+            box-shadow: 0 0 18px rgb(132 214 174 / 85%);
+            animation: blink 800ms ease-in-out infinite alternate;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 18px;
+            align-items: end;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .control-head { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 9px; }
+        .calibration-note {
+            grid-column: 1 / -1;
+            margin: 0;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .68rem;
+        }
+        output {
+            color: var(--amber);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .77rem;
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] { width: 100%; margin: 0; accent-color: var(--ember); cursor: ew-resize; }
+        .stop-button, .copy-button {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid var(--ember);
+            background: var(--ember);
+            color: #160b07;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .stop-button:hover, .copy-button:hover { border-color: var(--amber); background: var(--amber); }
+
+        .lab-intro {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            align-items: end;
+            padding: 64px 0 28px;
+        }
+        h2 { margin: 0; font-size: clamp(2.5rem, 5vw, 5.3rem); letter-spacing: -.045em; line-height: .95; }
+        .protocol { max-width: 390px; margin: 0; color: var(--muted); font-size: .9rem; }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            padding-bottom: 76px;
+        }
+        .sound-card {
+            display: flex;
+            min-height: 425px;
+            flex-direction: column;
+            padding: 20px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            transition: border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+        }
+        .sound-card:hover { border-color: #646c69; transform: translateY(-3px); }
+        .sound-card.is-playing { border-color: var(--mint); background: #1d2825; }
+        .sound-card.is-best { border-color: var(--amber); }
+        .sound-card.is-rejected { opacity: .5; }
+        .card-meta { display: flex; align-items: center; justify-content: space-between; }
+        .card-number { color: var(--muted); }
+        .band-badge { padding: 4px 7px; border: 1px solid #505754; color: #cbc4b7; }
+        .sound-card h3 { margin: 24px 0 7px; font-size: 2rem; letter-spacing: -.025em; line-height: 1; }
+        .family {
+            margin: 0 0 14px;
+            color: var(--ember);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .67rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .description { min-height: 68px; margin: 0; color: #bbb4a8; font-size: .87rem; }
+        .scope {
+            position: relative;
+            height: 72px;
+            margin: 20px -20px;
+            overflow: hidden;
+            border-block: 1px solid #343a39;
+            background:
+                linear-gradient(90deg, transparent 49.8%, rgb(255 193 93 / 25%) 50%, transparent 50.2%),
+                repeating-linear-gradient(0deg, transparent 0 17px, rgb(255 255 255 / 3%) 18px),
+                #111617;
+        }
+        .scope::after {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 8%, rgb(132 214 174 / 72%) 50%, transparent 92%);
+            clip-path: polygon(0 50%, 12% 47%, 23% 57%, 34% 34%, 46% 69%, 54% 27%, 66% 64%, 78% 42%, 89% 54%, 100% 50%, 100% 53%, 89% 57%, 78% 46%, 66% 68%, 54% 31%, 46% 73%, 34% 38%, 23% 61%, 12% 51%, 0 53%);
+            content: "";
+            opacity: .4;
+            transform: scaleX(var(--scope-width, .3));
+        }
+        .sound-card.is-playing .scope::after { opacity: 1; animation: scope 340ms linear infinite alternate; }
+        .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+        .play-button {
+            min-height: 48px;
+            padding: 7px;
+            border: 1px solid #5b625f;
+            background: transparent;
+            cursor: pointer;
+        }
+        .play-button:hover { border-color: var(--mint); background: rgb(132 214 174 / 7%); }
+        .play-button.control:hover { border-color: var(--amber); background: rgb(255 193 93 / 7%); }
+        .play-button small {
+            display: block;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .61rem;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+        .verdict-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .verdict-button {
+            min-height: 38px;
+            padding: 5px;
+            border: 1px solid #3f4644;
+            background: #14191a;
+            color: var(--muted);
+            font-size: .7rem;
+            cursor: pointer;
+        }
+        .verdict-button[aria-pressed="true"][data-decision="best"] { border-color: var(--amber); color: var(--amber); }
+        .verdict-button[aria-pressed="true"][data-decision="heard"] { border-color: var(--mint); color: var(--mint); }
+        .verdict-button[aria-pressed="true"][data-decision="reject"] { border-color: var(--danger); color: var(--danger); }
+
+        .results {
+            display: grid;
+            grid-template-columns: minmax(0, .8fr) minmax(340px, 1.2fr);
+            gap: 48px;
+            margin-bottom: 80px;
+            padding: clamp(28px, 5vw, 64px);
+            border: 1px solid var(--line);
+            background: #e8dfca;
+            color: #1b1e1d;
+            box-shadow: 0 28px 80px rgb(0 0 0 / 35%);
+        }
+        .results h2 { color: #171a19; }
+        .results-copy { display: grid; gap: 17px; align-content: start; }
+        .result-line {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 12px;
+            padding-bottom: 11px;
+            border-bottom: 1px solid rgb(27 30 29 / 20%);
+        }
+        .result-line strong {
+            font-family: Menlo, Monaco, monospace;
+            font-size: .68rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        textarea {
+            width: 100%;
+            min-height: 112px;
+            padding: 12px;
+            resize: vertical;
+            border: 1px solid rgb(27 30 29 / 40%);
+            border-radius: 0;
+            background: rgb(255 255 255 / 38%);
+            color: #171a19;
+        }
+        .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .clear-button {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid rgb(27 30 29 / 50%);
+            background: transparent;
+            color: #1b1e1d;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        footer {
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            padding-bottom: 36px;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .63rem;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+        .toast {
+            position: fixed;
+            z-index: 50;
+            right: 18px;
+            bottom: 18px;
+            max-width: calc(100% - 36px);
+            padding: 13px 16px;
+            background: var(--mint);
+            color: #07110c;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: opacity 160ms ease, transform 160ms ease;
+        }
+        .toast.visible { opacity: 1; transform: translateY(0); }
+
+        @keyframes blink { to { opacity: .35; } }
+        @keyframes scope {
+            from { transform: scaleX(var(--scope-width, .3)) translateX(-1.5%); }
+            to { transform: scaleX(var(--scope-width, .3)) translateX(1.5%); }
+        }
+        @media (max-width: 1120px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 850px) {
+            .masthead, .lab-intro, .results { grid-template-columns: 1fr; min-height: auto; }
+            .masthead { padding-top: 48px; }
+            .dial-panel { max-width: 520px; }
+            .controls { grid-template-columns: 1fr 1fr; }
+            .card-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .shell { width: calc(100% - 20px); }
+            h1 { font-size: clamp(3.8rem, 22vw, 6rem); }
+            .controls, .card-grid { grid-template-columns: 1fr; }
+            .stop-button { position: sticky; z-index: 20; bottom: 10px; }
+            .sound-card { min-height: 390px; }
+            .results { min-width: 0; padding: 24px 18px; }
+            .result-line { grid-template-columns: 1fr; gap: 4px; }
+            footer { flex-direction: column; gap: 8px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#soundboard">Skip to sounds</a>
+
+    <header class="shell masthead">
+        <div>
+            <div class="eyebrow">Couples Alarm / Experimental bench 04 — new colors, same band</div>
+            <h1>Color, not <em>rhythm</em>.</h1>
+            <p class="lede">Fourth-generation candidates. Same locked band — genuinely different characters: purrs, hums, and even a melody that exist only as envelope illusions your partner cannot hear, plus water, whispers, fire, and a jet-stream sweep. No two cards should sound like the same sound anymore.</p>
+            <div class="safety" role="note">
+                <strong aria-hidden="true">!</strong>
+                <p><strong>Start with device volume low. Do not use headphones.</strong> Stop immediately if a sound feels uncomfortable. This is a product experiment, not a hearing assessment.</p>
+            </div>
+        </div>
+
+        <aside class="dial-panel" aria-label="Audible anchor">
+            <div class="tiny-label">Audible anchor</div>
+            <div class="dial" id="dial"></div>
+            <div class="dial-readout"><span id="dialValue">12.0</span><small>kilohertz</small></div>
+            <div class="bench-state"><span class="state-lamp" aria-hidden="true"></span><span id="benchState">Bench ready — nothing playing</span></div>
+        </aside>
+    </header>
+
+    <section class="shell controls" aria-label="Experiment controls">
+        <div>
+            <div class="control-head"><label class="tiny-label" for="audibleFrequency">I can hear</label><output id="audibleOutput">12.0 kHz</output></div>
+            <input id="audibleFrequency" type="range" min="8500" max="17500" step="100" value="12000">
+        </div>
+        <div>
+            <div class="control-head"><label class="tiny-label" for="controlFrequency">I cannot hear</label><output id="controlOutput">14.5 kHz</output></div>
+            <input id="controlFrequency" type="range" min="8500" max="17500" step="100" value="14500">
+        </div>
+        <div>
+            <div class="control-head"><label class="tiny-label" for="testLevel">Lab level</label><output id="levelOutput">60%</output></div>
+            <input id="testLevel" type="range" min="25" max="100" step="5" value="60">
+        </div>
+        <button class="stop-button" id="stopAll" type="button">Stop all sound</button>
+        <p class="calibration-note">Lab level is relative browser gain, not calibrated dB or sound pressure. Device volume, speaker response, distance, and the room still matter.</p>
+    </section>
+
+    <main class="shell" id="soundboard">
+        <section class="lab-intro">
+            <h2>One locked band.<br>Thirteen colors.</h2>
+            <p class="protocol">Texture width sets how far the sine cluster spreads around the anchor. Narrower is more selective; wider is smoother and less whistly. Play the audible version first, then the control. Mark the best alarm, flag any control you hear, and reject anything awful. Your choices stay only in this browser.</p>
+            <div class="verdict-row" id="widthRow" role="group" aria-label="Texture width">
+                <button class="verdict-button" type="button" data-width="75" aria-pressed="false">Width ±75 Hz</button>
+                <button class="verdict-button" type="button" data-width="150" aria-pressed="true">Width ±150 Hz</button>
+                <button class="verdict-button" type="button" data-width="300" aria-pressed="false">Width ±300 Hz</button>
+            </div>
+        </section>
+
+        <section class="card-grid" id="cardGrid" aria-label="Experimental alarm sounds"></section>
+
+        <section class="results" aria-labelledby="resultsTitle">
+            <div>
+                <div class="eyebrow" style="color:#a23c18">Your field notes</div>
+                <h2 id="resultsTitle">The shortlist.</h2>
+            </div>
+            <div class="results-copy">
+                <div class="result-line"><strong>Test setup</strong><span id="setupResult">12.0 kHz / 14.5 kHz / 60%</span></div>
+                <div class="result-line"><strong>Best alarm</strong><span id="bestResult">None selected</span></div>
+                <div class="result-line"><strong>Heard at control</strong><span id="controlResult">None flagged</span></div>
+                <div class="result-line"><strong>Rejected</strong><span id="rejectedResult">None rejected</span></div>
+                <label class="tiny-label" for="notes">What did the winner sound like?</label>
+                <textarea id="notes" placeholder="Example: Motor Purr actually sounded low; Phantom Melody was eerie; Whisper vanished at 14.5 kHz."></textarea>
+                <div class="result-actions">
+                    <button class="copy-button" id="copyResults" type="button">Copy results for Claude</button>
+                    <button class="clear-button" id="clearResults" type="button">Clear choices</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="shell">
+        <span>Local Web Audio synthesis — no uploads, accounts, analytics, or microphone</span>
+        <span>Bench 04 / July 2026</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        "use strict";
+
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        const audibleFrequency = document.querySelector("#audibleFrequency");
+        const controlFrequency = document.querySelector("#controlFrequency");
+        const testLevel = document.querySelector("#testLevel");
+        const notes = document.querySelector("#notes");
+        const cardGrid = document.querySelector("#cardGrid");
+        const benchState = document.querySelector("#benchState");
+        const toast = document.querySelector("#toast");
+        const SESSION_SECONDS = 6;
+        let textureWidth = 150;
+        let audioContext;
+        let activeSession;
+        let toastTimer;
+
+        const stagePlan = [
+            { at: 0, level: .0625 },
+            { at: 2, level: .125 },
+            { at: 4, level: .25 }
+        ];
+
+        function seededRandom(seed) {
+            let state = seed >>> 0;
+            return function () {
+                state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+                return state / 4294967296;
+            };
+        }
+
+        /* ---------- band-limited texture buffers ----------
+           Each buffer is an explicit sum of random-phase sine partials placed
+           strictly inside the requested band. Unlike filtered noise there are
+           no filter skirts: the digital spectrum is a set of lines, all inside
+           the band. Buffers are cached per center/width/kind/sample-rate. */
+
+        const bufferCache = new Map();
+
+        function bandRanges(kind, width) {
+            if (kind === "low") return [[-width, -width / 3, 13]];
+            if (kind === "mid") return [[-width / 3, width / 3, 13]];
+            if (kind === "high") return [[width / 3, width, 13]];
+            if (kind === "f1") return [[-width, -width * .5, 10]];
+            if (kind === "f2") return [[width * .45, width * .95, 10]];
+            return [[-width, width, 38]];
+        }
+
+        function textureBuffer(ctx, center, kind) {
+            const key = [center, textureWidth, kind, ctx.sampleRate].join("|");
+            if (bufferCache.has(key)) return bufferCache.get(key);
+            const sampleRate = ctx.sampleRate;
+            const length = Math.ceil(sampleRate * (SESSION_SECONDS + .4));
+            const buffer = ctx.createBuffer(1, length, sampleRate);
+            const data = buffer.getChannelData(0);
+            const random = seededRandom(0xba17d + kind.length * 7919);
+            const partials = [];
+            bandRanges(kind, textureWidth).forEach(function (range) {
+                for (let index = 0; index < range[2]; index += 1) {
+                    partials.push({
+                        step: 2 * Math.PI * (center + range[0] + random() * (range[1] - range[0])) / sampleRate,
+                        phase: random() * 2 * Math.PI,
+                        amp: .6 + .4 * random()
+                    });
+                }
+            });
+            partials.forEach(function (partial) {
+                let phase = partial.phase;
+                for (let index = 0; index < length; index += 1) {
+                    data[index] += partial.amp * Math.sin(phase);
+                    phase += partial.step;
+                }
+            });
+            let peak = 0;
+            for (let index = 0; index < length; index += 1) peak = Math.max(peak, Math.abs(data[index]));
+            const scale = peak > 0 ? .85 / peak : 1;
+            for (let index = 0; index < length; index += 1) data[index] *= scale;
+            bufferCache.set(key, buffer);
+            return buffer;
+        }
+
+        /* A continuous texture bed: the whole buffer through a shaping gain. */
+        function textureBed(session, kind, gain) {
+            const source = session.ctx.createBufferSource();
+            source.buffer = textureBuffer(session.ctx, session.center, kind || "full");
+            const shape = session.ctx.createGain();
+            shape.gain.value = gain === undefined ? 1 : gain;
+            source.connect(shape).connect(session.voice);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return shape;
+        }
+
+        /* A short burst of texture: fast attack, exponential decay. */
+        function burst(session, options) {
+            const time = options.time;
+            if (time >= SESSION_SECONDS - .01) return;
+            const ctx = session.ctx;
+            const start = session.start + time;
+            const attack = options.attack === undefined ? .004 : options.attack;
+            const tau = options.tau === undefined ? .09 : options.tau;
+            const gain = options.gain === undefined ? 1 : options.gain;
+            const life = Math.min(attack + tau * 7, SESSION_SECONDS - time);
+            const source = ctx.createBufferSource();
+            source.buffer = textureBuffer(ctx, session.center, options.kind || "full");
+            const shape = ctx.createGain();
+            shape.gain.setValueAtTime(0, start);
+            shape.gain.linearRampToValueAtTime(gain, start + attack);
+            shape.gain.setTargetAtTime(0, start + attack, tau);
+            source.connect(shape).connect(options.destination || session.voice);
+            source.start(start, options.offset || 0, life + .05);
+            session.sources.push(source);
+        }
+
+        /* ---------- oscillator helpers (for the tonal references) ---------- */
+
+        function oscillator(session, frequency, destination, gain) {
+            const source = session.ctx.createOscillator();
+            const trim = session.ctx.createGain();
+            source.frequency.value = frequency;
+            trim.gain.value = gain === undefined ? 1 : gain;
+            source.connect(trim).connect(destination || session.voice);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return source;
+        }
+
+        function addLfo(session, target, rate, depth, type) {
+            const source = session.ctx.createOscillator();
+            const amount = session.ctx.createGain();
+            source.type = type || "sine";
+            source.frequency.value = rate;
+            amount.gain.value = depth;
+            source.connect(amount).connect(target);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return amount;
+        }
+
+        /* A cosine LFO with an arbitrary starting phase, for sub-band crossfades. */
+        function phasedLfo(session, target, rate, depth, phase) {
+            const source = session.ctx.createOscillator();
+            const wave = session.ctx.createPeriodicWave(
+                new Float32Array([0, Math.cos(phase)]),
+                new Float32Array([0, -Math.sin(phase)]),
+                { disableNormalization: true }
+            );
+            source.setPeriodicWave(wave);
+            source.frequency.value = rate;
+            const amount = session.ctx.createGain();
+            amount.gain.value = depth;
+            source.connect(amount).connect(target);
+            source.start(session.start);
+            source.stop(session.end);
+            session.sources.push(source);
+            return source;
+        }
+
+        function strike(session, options) {
+            const time = options.time;
+            if (time >= SESSION_SECONDS - .01) return;
+            const ctx = session.ctx;
+            const start = session.start + time;
+            const attack = options.attack === undefined ? .012 : options.attack;
+            const tau = options.tau === undefined ? .3 : options.tau;
+            const gain = options.gain === undefined ? 1 : options.gain;
+            const offsets = options.offsets || [0];
+            const shape = ctx.createGain();
+            shape.gain.setValueAtTime(0, start);
+            shape.gain.linearRampToValueAtTime(gain, start + attack);
+            shape.gain.setTargetAtTime(0, start + attack, tau);
+            shape.connect(options.destination || session.voice);
+            const stopAtTime = Math.min(session.end, start + attack + tau * 8);
+            offsets.forEach(function (offset) {
+                const source = ctx.createOscillator();
+                const split = ctx.createGain();
+                source.frequency.value = session.center + offset;
+                split.gain.value = 1 / offsets.length;
+                source.connect(split).connect(shape);
+                source.start(start);
+                source.stop(stopAtTime);
+                session.sources.push(source);
+            });
+        }
+
+        function scheduleSwells(session, parameter, swells) {
+            parameter.setValueAtTime(0, session.start);
+            swells.forEach(function (swell, swellIndex) {
+                if (swell.time >= SESSION_SECONDS - .01) return;
+                const nextTime = swellIndex + 1 < swells.length ? swells[swellIndex + 1].time : Infinity;
+                const width = Math.min(swell.width, nextTime - swell.time - .005, SESSION_SECONDS - swell.time - .01);
+                const steps = 64;
+                const curve = new Float32Array(steps);
+                const riseShare = swell.riseShare === undefined ? .5 : swell.riseShare;
+                for (let index = 0; index < steps; index += 1) {
+                    const progress = index / (steps - 1);
+                    const phase = progress < riseShare
+                        ? progress / riseShare * .5
+                        : .5 + (progress - riseShare) / (1 - riseShare) * .5;
+                    curve[index] = (swell.gain === undefined ? 1 : swell.gain) * .5 * (1 - Math.cos(2 * Math.PI * phase));
+                }
+                parameter.setValueCurveAtTime(curve, session.start + swell.time, width);
+            });
+        }
+
+        function gateLikeBench01(session, parameter) {
+            const plan = [
+                { offset: 0, duration: 2, period: 1, on: .5 },
+                { offset: 2, duration: 2, period: .5, on: .3 },
+                { offset: 4, duration: 2, period: .25, on: .15 }
+            ];
+            parameter.setValueAtTime(0, session.start);
+            plan.forEach(function (stage) {
+                for (let elapsed = 0; elapsed < stage.duration - .001; elapsed += stage.period) {
+                    const pulseStart = session.start + stage.offset + elapsed;
+                    const edge = Math.min(.04, stage.on / 4);
+                    parameter.setValueAtTime(0, pulseStart);
+                    parameter.linearRampToValueAtTime(1, pulseStart + edge);
+                    parameter.setValueAtTime(1, pulseStart + stage.on - edge);
+                    parameter.linearRampToValueAtTime(0, pulseStart + stage.on);
+                }
+            });
+            parameter.setValueAtTime(0, session.start + SESSION_SECONDS);
+        }
+
+        function gatedVoice(session) {
+            const gate = session.ctx.createGain();
+            gateLikeBench01(session, gate.gain);
+            gate.connect(session.voice);
+            return gate;
+        }
+
+        /* ---------- the sixteen candidates ---------- */
+
+        /* A tiny rising water chirp: a short frequency glide with a soft bell envelope. */
+        function chirplet(session, time, gain, random) {
+            if (time >= SESSION_SECONDS - .06) return;
+            const ctx = session.ctx;
+            const start = session.start + time;
+            const width = .03 + random() * .025;
+            const source = ctx.createOscillator();
+            const from = session.center - 40 + random() * 30;
+            source.frequency.setValueAtTime(from, start);
+            source.frequency.linearRampToValueAtTime(from + 55 + random() * 45, start + width);
+            const steps = 24;
+            const curve = new Float32Array(steps);
+            for (let index = 0; index < steps; index += 1) {
+                curve[index] = gain * .5 * (1 - Math.cos(2 * Math.PI * index / (steps - 1)));
+            }
+            const shape = ctx.createGain();
+            shape.gain.setValueAtTime(0, start);
+            shape.gain.setValueCurveAtTime(curve, start, width);
+            source.connect(shape).connect(session.voice);
+            source.start(start);
+            source.stop(start + width + .02);
+            session.sources.push(source);
+        }
+
+        /* Reroute a texture bed through an extra shaping gain (for gating or swells
+           applied after an amplitude-modulation LFO). */
+        function reroute(session, bed) {
+            const gate = session.ctx.createGain();
+            bed.disconnect();
+            bed.connect(gate);
+            gate.connect(session.voice);
+            return gate;
+        }
+
+        /* Raised-cosine taps on a parameter (for heartbeat-style gating). */
+        function scheduleTaps(session, parameter, taps) {
+            parameter.setValueAtTime(0, session.start);
+            taps.forEach(function (item) {
+                if (item.time >= SESSION_SECONDS - .02) return;
+                const steps = 32;
+                const curve = new Float32Array(steps);
+                for (let index = 0; index < steps; index += 1) {
+                    curve[index] = item.gain * .5 * (1 - Math.cos(2 * Math.PI * index / (steps - 1)));
+                }
+                parameter.setValueCurveAtTime(curve, session.start + item.time, item.width);
+            });
+        }
+
+        const variants = [
+            {
+                id: "baseline", name: "Production Beeps", family: "Reference / pure gated sine", badge: "pure tone",
+                description: "The shipped alarm: a pure tone in escalating beeps. The effectiveness baseline — and the sound of the problem.",
+                build: function (s) { oscillator(s, s.center, gatedVoice(s)); }
+            },
+            {
+                id: "bowl", name: "Singing Bowl", family: "Reference / tonal strikes (bench 02)", badge: "±2 Hz",
+                description: "The tonal school's best behavior, kept for comparison: struck resonance with a slow four-hertz shimmer.",
+                build: function (s) {
+                    [.05, 1.55, 3.05, 4.15, 5.05, 5.75].forEach(function (time, index) {
+                        strike(s, { time: time, offsets: [-2, 2], gain: .9 + (index % 2) * .1, attack: .014, tau: 1.15 });
+                    });
+                }
+            },
+            {
+                id: "steam", name: "Steam Vent", family: "Reference / plain hiss (bench 03)", badge: "band-locked",
+                description: "The sound you said they all sounded like — kept here on purpose so every new color can be judged against it.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    const swells = [];
+                    [[0, 2, 2], [2, 2, 1.2], [4, 2, .8]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time, width: stage[2] * .95, gain: 1 });
+                        }
+                    });
+                    scheduleSwells(s, bed.gain, swells);
+                }
+            },
+            {
+                id: "purr", name: "Motor Purr", family: "Phantom pitch / 28 Hz envelope", badge: "band ± 56 Hz",
+                description: "A cat asleep on an engine: the texture's envelope flutters twenty-eight times a second and your brain hears a low purr that is not actually there.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    bed.gain.value = .55;
+                    addLfo(s, bed.gain, 28, .3);
+                    addLfo(s, bed.gain, 56, .18);
+                    const breath = reroute(s, bed);
+                    const swells = [];
+                    [[0, 2, 1.7], [2, 2, 1.25], [4, 2, .95]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time, width: stage[2] * .96, gain: 1, riseShare: .45 });
+                        }
+                    });
+                    scheduleSwells(s, breath.gain, swells);
+                }
+            },
+            {
+                id: "hum", name: "Power Hum", family: "Phantom pitch / 100 Hz envelope", badge: "band ± 200 Hz",
+                description: "An old transformer humming behind a wall. All the energy sits at the anchor — the hundred-hertz hum exists only in your head.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    bed.gain.value = .5;
+                    addLfo(s, bed.gain, 100, .42);
+                    addLfo(s, bed.gain, 200, .14);
+                    const swell = reroute(s, bed);
+                    scheduleSwells(s, swell.gain, [
+                        { time: 0, width: 1.95, gain: 1 }, { time: 2, width: 1.95, gain: 1 },
+                        { time: 4, width: 1.9, gain: 1 }
+                    ]);
+                }
+            },
+            {
+                id: "melody", name: "Phantom Melody", family: "Phantom pitch / stepped envelope notes", badge: "band ± 440 Hz",
+                description: "A little buzzy arpeggio your partner cannot hear even in principle: the notes are envelope rates, not frequencies. The strangest sound on any bench.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    bed.gain.value = .5;
+                    const lfo = phasedLfo(s, bed.gain, 220, .45, 0);
+                    const notes = [220, 277.18, 329.63, 220, 277.18, 329.63, 440, 329.63, 277.18, 440, 329.63];
+                    const noteSwells = [];
+                    notes.forEach(function (note, index) {
+                        const time = index * .55;
+                        if (time < SESSION_SECONDS) {
+                            lfo.frequency.setValueAtTime(note, s.start + time);
+                            noteSwells.push({ time: time, width: .52, gain: 1, riseShare: .3 });
+                        }
+                    });
+                    const swell = reroute(s, bed);
+                    scheduleSwells(s, swell.gain, noteSwells);
+                }
+            },
+            {
+                id: "sirenhum", name: "Siren Hum", family: "Phantom pitch / gliding envelope rate", badge: "band ± 400 Hz",
+                description: "The urgency special: a low hum that swoops up and down like a distant siren — but the sweep is an envelope illusion, and the band never moves.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    bed.gain.value = .55;
+                    const lfo = phasedLfo(s, bed.gain, 150, .45, 0);
+                    const cycles = [[0, 2, 2], [2, 2, 1.4], [4, 2, 1]];
+                    cycles.forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            const half = Math.min(stage[2], SESSION_SECONDS - time) / 2;
+                            lfo.frequency.setValueAtTime(150, s.start + time);
+                            lfo.frequency.linearRampToValueAtTime(400, s.start + time + half);
+                            lfo.frequency.linearRampToValueAtTime(150, s.start + time + half * 2);
+                        }
+                    });
+                    const swell = reroute(s, bed);
+                    scheduleSwells(s, swell.gain, [
+                        { time: 0, width: 1.95, gain: 1 }, { time: 2, width: 1.95, gain: 1 },
+                        { time: 4, width: 1.9, gain: 1 }
+                    ]);
+                }
+            },
+            {
+                id: "jet", name: "Jet Stream", family: "Comb-filter sweep / moving spectral ripple", badge: "band-locked",
+                description: "The airliner-overhead whoosh: a moving ripple combs through the texture. Nothing new enters the band — the motion is the pattern of what is already there.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 1);
+                    bed.disconnect();
+                    const sum = s.ctx.createGain();
+                    sum.gain.value = .62;
+                    sum.connect(s.voice);
+                    const direct = s.ctx.createGain();
+                    direct.gain.value = 1;
+                    bed.connect(direct).connect(sum);
+                    const delay = s.ctx.createDelay(.05);
+                    const wet = s.ctx.createGain();
+                    wet.gain.value = 1;
+                    const feedback = s.ctx.createGain();
+                    feedback.gain.value = .45;
+                    bed.connect(delay);
+                    delay.connect(wet).connect(sum);
+                    delay.connect(feedback).connect(delay);
+                    delay.delayTime.setValueAtTime(.002, s.start);
+                    delay.delayTime.linearRampToValueAtTime(.009, s.start + 2);
+                    delay.delayTime.linearRampToValueAtTime(.003, s.start + 3.2);
+                    delay.delayTime.linearRampToValueAtTime(.0085, s.start + 4.2);
+                    delay.delayTime.linearRampToValueAtTime(.0025, s.start + 5);
+                    delay.delayTime.linearRampToValueAtTime(.008, s.start + 5.7);
+                    delay.delayTime.linearRampToValueAtTime(.004, s.start + 6.3);
+                }
+            },
+            {
+                id: "brook", name: "Bubbling Brook", family: "Water / rising chirplets over a bed", badge: "band-locked",
+                description: "Water finding its way over stones: tiny rising blips — the physics of real bubbles — over a soft wash. Unmistakably liquid.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    scheduleSwells(s, bed.gain, [
+                        { time: 0, width: 1.95, gain: .38 }, { time: 2, width: 1.95, gain: .42 },
+                        { time: 4, width: 1.9, gain: .46 }
+                    ]);
+                    const random = seededRandom(0xb200c);
+                    [[0, 2, 4], [2, 2, 6.5], [4, 2, 10]].forEach(function (stage) {
+                        const count = Math.round(stage[1] * stage[2]);
+                        for (let index = 0; index < count; index += 1) {
+                            chirplet(s, stage[0] + random() * stage[1], .25 + random() * .5, random);
+                        }
+                    });
+                }
+            },
+            {
+                id: "whisper", name: "Whisper", family: "Formant motion / two air clusters", badge: "band-locked",
+                description: "Someone breathing half-words: two narrow islands of air trade places inside the band, the way vowels move in whispered speech.",
+                build: function (s) {
+                    const first = textureBed(s, "f1", 0);
+                    const second = textureBed(s, "f2", 0);
+                    first.gain.value = .5;
+                    second.gain.value = .5;
+                    phasedLfo(s, first.gain, .4, .42, 0);
+                    phasedLfo(s, second.gain, .4, .42, Math.PI);
+                    const breath = s.ctx.createGain();
+                    first.disconnect(); second.disconnect();
+                    first.connect(breath); second.connect(breath);
+                    breath.connect(s.voice);
+                    const swells = [];
+                    [[0, 2, 1.6], [2, 2, 1.15], [4, 2, .85]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            swells.push({ time: time, width: stage[2] * .9, gain: 1, riseShare: .4 });
+                        }
+                    });
+                    scheduleSwells(s, breath.gain, swells);
+                }
+            },
+            {
+                id: "fire", name: "Fireside", family: "Ember bed with mixed crackle", badge: "band-locked",
+                description: "A fireplace settling: warm ember hiss underneath, small ticks and the occasional satisfying pop on top.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", .13);
+                    const random = seededRandom(0xf12e51de & 0xffffff);
+                    [[0, 2, 6, 1], [2, 2, 9, 1.5], [4, 2, 13, 2.2]].forEach(function (stage) {
+                        const ticks = Math.round(stage[1] * stage[2]);
+                        for (let index = 0; index < ticks; index += 1) {
+                            burst(s, {
+                                time: stage[0] + random() * stage[1], attack: .002,
+                                tau: .005 + random() * .009, gain: .3 + random() * .35, offset: random() * 5
+                            });
+                        }
+                        const pops = Math.round(stage[1] * stage[3]);
+                        for (let index = 0; index < pops; index += 1) {
+                            burst(s, {
+                                time: stage[0] + random() * stage[1], attack: .003,
+                                tau: .02 + random() * .025, gain: .8 + random() * .2, offset: random() * 4
+                            });
+                        }
+                    });
+                }
+            },
+            {
+                id: "chorus", name: "Choir of Air", family: "Three breaths out of step", badge: "band-locked",
+                description: "Three parts of the band breathe on their own schedules, overlapping like quiet voices — fuller and rounder than any single hiss.",
+                build: function (s) {
+                    const plans = [
+                        { kind: "low", period: 1.7, offset: 0 },
+                        { kind: "mid", period: 1.3, offset: .55 },
+                        { kind: "high", period: 2.1, offset: 1 }
+                    ];
+                    plans.forEach(function (plan) {
+                        const bed = textureBed(s, plan.kind, 0);
+                        const swells = [];
+                        for (let time = plan.offset; time < SESSION_SECONDS; time += plan.period) {
+                            swells.push({ time: time, width: plan.period * .92, gain: .75 });
+                        }
+                        scheduleSwells(s, bed.gain, swells);
+                    });
+                }
+            },
+            {
+                id: "hearthum", name: "Heartbeat Hum", family: "Phantom pitch in a lub-dub", badge: "band ± 100 Hz",
+                description: "The purr and the pulse combined: a low phantom hum arriving as a heartbeat. The most familiar rhythm carrying the most impossible pitch.",
+                build: function (s) {
+                    const bed = textureBed(s, "full", 0);
+                    bed.gain.value = .55;
+                    addLfo(s, bed.gain, 100, .4);
+                    const gate = reroute(s, bed);
+                    const taps = [];
+                    [[0, 2, 1.05], [2, 2, .82], [4, 2, .64]].forEach(function (stage) {
+                        for (let time = stage[0]; time < stage[0] + stage[1] - .01; time += stage[2]) {
+                            taps.push({ time: time, width: .13, gain: 1 });
+                            taps.push({ time: time + .24, width: .11, gain: .7 });
+                        }
+                    });
+                    scheduleTaps(s, gate.gain, taps);
+                }
+            }
+        ];
+
+        /* ---------- shared session plumbing ---------- */
+
+        function connectSessionChain(session, levelScale) {
+            const ctx = session.ctx;
+            const master = ctx.createGain();
+            const output = ctx.createGain();
+            const limiter = ctx.createDynamicsCompressor();
+            output.gain.value = 1;
+            limiter.threshold.value = -8;
+            limiter.knee.value = 0;
+            limiter.ratio.value = 20;
+            limiter.attack.value = .003;
+            limiter.release.value = .08;
+            master.gain.setValueAtTime(stagePlan[0].level * levelScale, session.start);
+            stagePlan.slice(1).forEach(function (stage, index) {
+                master.gain.setValueAtTime(stagePlan[index].level * levelScale, session.start + stage.at - .06);
+                master.gain.linearRampToValueAtTime(stage.level * levelScale, session.start + stage.at);
+            });
+            session.voice.connect(master).connect(output).connect(limiter).connect(ctx.destination);
+            session.output = output;
+            return session;
+        }
+
+        function makeSession(ctx, center, start) {
+            return {
+                ctx: ctx, start: start, end: start + SESSION_SECONDS + .5,
+                center: center, sources: [], voice: ctx.createGain(), timer: null
+            };
+        }
+
+        function ensureContext() {
+            if (!AudioContextType) return Promise.reject(new Error("This browser does not support Web Audio."));
+            audioContext = audioContext || new AudioContextType();
+            return audioContext.resume().then(function () { return audioContext; });
+        }
+
+        function stopAll(announce) {
+            if (!activeSession) return;
+            const session = activeSession;
+            activeSession = null;
+            clearTimeout(session.timer);
+            const now = session.ctx.currentTime;
+            session.output.gain.cancelScheduledValues(now);
+            session.output.gain.setValueAtTime(session.output.gain.value, now);
+            session.output.gain.linearRampToValueAtTime(0, now + .035);
+            setTimeout(function () {
+                session.sources.forEach(function (source) {
+                    try { source.stop(); } catch (error) { /* already stopped */ }
+                });
+            }, 50);
+            document.body.classList.remove("is-playing");
+            document.querySelectorAll(".sound-card.is-playing").forEach(function (card) { card.classList.remove("is-playing"); });
+            benchState.textContent = announce === false ? "Bench ready — nothing playing" : "Stopped — bench ready";
+        }
+
+        function play(variant, center, card, mode) {
+            stopAll(false);
+            ensureContext().then(function (ctx) {
+                const session = makeSession(ctx, center, ctx.currentTime + .06);
+                connectSessionChain(session, Number(testLevel.value) / 100);
+                variant.build(session);
+                activeSession = session;
+                document.body.classList.add("is-playing");
+                card.classList.add("is-playing");
+                benchState.textContent = variant.name + " — " + formatFrequency(center) + " " + mode;
+                session.timer = setTimeout(function () { stopAll(false); }, (SESSION_SECONDS + .7) * 1000);
+            }).catch(function (error) {
+                showToast(error.message || "The sound could not be started.");
+            });
+        }
+
+        /* ---------- offline spectrum audit (console: labAudit()) ---------- */
+
+        function fftRadix2(real, imag) {
+            const n = real.length;
+            for (let i = 1, j = 0; i < n; i += 1) {
+                let bit = n >> 1;
+                for (; j & bit; bit >>= 1) j ^= bit;
+                j ^= bit;
+                if (i < j) {
+                    let swap = real[i]; real[i] = real[j]; real[j] = swap;
+                    swap = imag[i]; imag[i] = imag[j]; imag[j] = swap;
+                }
+            }
+            for (let length = 2; length <= n; length <<= 1) {
+                const angle = -2 * Math.PI / length;
+                const half = length >> 1;
+                for (let i = 0; i < n; i += length) {
+                    for (let j = 0; j < half; j += 1) {
+                        const cos = Math.cos(angle * j);
+                        const sin = Math.sin(angle * j);
+                        const reB = real[i + j + half] * cos - imag[i + j + half] * sin;
+                        const imB = real[i + j + half] * sin + imag[i + j + half] * cos;
+                        real[i + j + half] = real[i + j] - reB;
+                        imag[i + j + half] = imag[i + j] - imB;
+                        real[i + j] += reB;
+                        imag[i + j] += imB;
+                    }
+                }
+            }
+        }
+
+        function auditOne(variant, center) {
+            const sampleRate = 48000;
+            const seconds = SESSION_SECONDS + .12;
+            const ctx = new OfflineAudioContext(1, Math.round(sampleRate * seconds), sampleRate);
+            const session = makeSession(ctx, center, 0);
+            connectSessionChain(session, 1);
+            variant.build(session);
+            return ctx.startRendering().then(function (buffer) {
+                const data = buffer.getChannelData(0);
+                const size = 65536;
+                const hop = size / 2;
+                const spectrum = new Float64Array(size / 2);
+                const hann = new Float64Array(size);
+                for (let i = 0; i < size; i += 1) hann[i] = .5 * (1 - Math.cos(2 * Math.PI * i / (size - 1)));
+                let frames = 0;
+                for (let startIndex = 0; startIndex + size <= data.length; startIndex += hop) {
+                    const real = new Float64Array(size);
+                    const imag = new Float64Array(size);
+                    for (let i = 0; i < size; i += 1) real[i] = data[startIndex + i] * hann[i];
+                    fftRadix2(real, imag);
+                    for (let bin = 0; bin < size / 2; bin += 1) {
+                        spectrum[bin] += real[bin] * real[bin] + imag[bin] * imag[bin];
+                    }
+                    frames += 1;
+                }
+                const binHz = sampleRate / size;
+                let total = 0, peak = 0, peakBin = 0;
+                let below13k = 0, out1k = 0, out500 = 0;
+                for (let bin = 1; bin < size / 2; bin += 1) {
+                    const power = spectrum[bin] / frames;
+                    const frequencyHz = bin * binHz;
+                    total += power;
+                    if (power > peak) { peak = power; peakBin = bin; }
+                    if (frequencyHz < 13000 && power > below13k) below13k = power;
+                    if (Math.abs(frequencyHz - center) > 1000) out1k += power;
+                    if (Math.abs(frequencyHz - center) > 500) out500 += power;
+                }
+                let sumSquares = 0;
+                for (let i = 0; i < data.length; i += 1) sumSquares += data[i] * data[i];
+                const decibels = function (ratio) { return ratio > 0 ? (10 * Math.log10(ratio)).toFixed(1) : "-inf"; };
+                return {
+                    id: variant.id,
+                    name: variant.name,
+                    width: textureWidth,
+                    peakHz: Math.round(peakBin * binHz),
+                    below13kDb: decibels(below13k / peak),
+                    out1kDb: decibels(out1k / total),
+                    out500Db: decibels(out500 / total),
+                    rmsDb: (20 * Math.log10(Math.sqrt(sumSquares / data.length) + 1e-12)).toFixed(1)
+                };
+            });
+        }
+
+        window.labAudit = function (center) {
+            const anchor = center || 14500;
+            let chain = Promise.resolve([]);
+            variants.forEach(function (variant) {
+                chain = chain.then(function (results) {
+                    return auditOne(variant, anchor).then(function (result) {
+                        results.push(result);
+                        return results;
+                    });
+                });
+            });
+            return chain.then(function (results) {
+                if (console.table) console.table(results);
+                return results;
+            });
+        };
+
+        /* ---------- UI plumbing ---------- */
+
+        const stored = JSON.parse(localStorage.getItem("couples-alarm-tone-lab-v4") || "{}");
+        const decisions = {
+            best: stored.best || null,
+            heard: new Set(stored.heard || []),
+            rejected: new Set(stored.rejected || [])
+        };
+        notes.value = stored.notes || "";
+
+        function formatFrequency(value) { return (Number(value) / 1000).toFixed(1) + " kHz"; }
+        function make(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        function buildCards() {
+            variants.forEach(function (variant, index) {
+                const card = make("article", "sound-card");
+                card.dataset.variant = variant.id;
+                card.style.setProperty("--scope-width", Math.min(.9, .2 + (variant.spread || 150) / 1000));
+
+                const meta = make("div", "card-meta");
+                meta.append(make("span", "card-number", String(index + 1).padStart(2, "0")));
+                meta.append(make("span", "band-badge", variant.badge || "band-locked"));
+                card.append(meta);
+                card.append(make("h3", "", variant.name));
+                card.append(make("p", "family", variant.family));
+                card.append(make("p", "description", variant.description));
+                card.append(make("div", "scope"));
+
+                const playRow = make("div", "play-row");
+                const playButton = make("button", "play-button", "Play");
+                playButton.type = "button";
+                playButton.dataset.play = "audible";
+                playButton.append(make("small", "frequency-label", "at 12.0 kHz"));
+                const controlButton = make("button", "play-button control", "Control");
+                controlButton.type = "button";
+                controlButton.dataset.play = "control";
+                controlButton.append(make("small", "control-label", "at 14.5 kHz"));
+                playRow.append(playButton, controlButton);
+                card.append(playRow);
+
+                const verdict = make("div", "verdict-row");
+                [["best", "★ Best alarm"], ["heard", "◉ Heard high"], ["reject", "× Reject"]].forEach(function (item) {
+                    const button = make("button", "verdict-button", item[1]);
+                    button.type = "button";
+                    button.dataset.decision = item[0];
+                    button.setAttribute("aria-pressed", "false");
+                    verdict.append(button);
+                });
+                card.append(verdict);
+                cardGrid.append(card);
+            });
+        }
+
+        function namesFor(set) {
+            return variants.filter(function (variant) { return set.has(variant.id); }).map(function (variant) { return variant.name; });
+        }
+
+        function persist() {
+            localStorage.setItem("couples-alarm-tone-lab-v4", JSON.stringify({
+                best: decisions.best,
+                heard: Array.from(decisions.heard),
+                rejected: Array.from(decisions.rejected),
+                notes: notes.value
+            }));
+        }
+
+        function updateResults() {
+            document.querySelectorAll(".sound-card").forEach(function (card) {
+                const id = card.dataset.variant;
+                card.classList.toggle("is-best", decisions.best === id);
+                card.classList.toggle("is-rejected", decisions.rejected.has(id));
+                card.querySelector('[data-decision="best"]').setAttribute("aria-pressed", String(decisions.best === id));
+                card.querySelector('[data-decision="heard"]').setAttribute("aria-pressed", String(decisions.heard.has(id)));
+                card.querySelector('[data-decision="reject"]').setAttribute("aria-pressed", String(decisions.rejected.has(id)));
+            });
+            const best = variants.find(function (variant) { return variant.id === decisions.best; });
+            document.querySelector("#bestResult").textContent = best ? best.name : "None selected";
+            document.querySelector("#controlResult").textContent = namesFor(decisions.heard).join(", ") || "None flagged";
+            document.querySelector("#rejectedResult").textContent = namesFor(decisions.rejected).join(", ") || "None rejected";
+            persist();
+        }
+
+        function updateControls() {
+            document.querySelector("#audibleOutput").value = formatFrequency(audibleFrequency.value);
+            document.querySelector("#controlOutput").value = formatFrequency(controlFrequency.value);
+            document.querySelector("#levelOutput").value = testLevel.value + "%";
+            document.querySelector("#setupResult").textContent = formatFrequency(audibleFrequency.value) + " audible / " + formatFrequency(controlFrequency.value) + " control / " + testLevel.value + "% level / ±" + textureWidth + " Hz width";
+            document.querySelector("#dialValue").textContent = (Number(audibleFrequency.value) / 1000).toFixed(1);
+            const angle = -110 + ((Number(audibleFrequency.value) - 8500) / 9000) * 220;
+            document.querySelector("#dial").style.setProperty("--dial-angle", angle + "deg");
+            document.querySelectorAll(".frequency-label").forEach(function (label) { label.textContent = "at " + formatFrequency(audibleFrequency.value); });
+            document.querySelectorAll(".control-label").forEach(function (label) { label.textContent = "at " + formatFrequency(controlFrequency.value); });
+            if (activeSession) stopAll();
+        }
+
+        function resultsText() {
+            const best = variants.find(function (variant) { return variant.id === decisions.best; });
+            return [
+                "Couples Alarm Tone Lab v4 (color bench)",
+                "Audible anchor: " + formatFrequency(audibleFrequency.value),
+                "Inaudible control: " + formatFrequency(controlFrequency.value),
+                "Texture width: ±" + textureWidth + " Hz",
+                "Relative lab level: " + testLevel.value + "% (not calibrated SPL)",
+                "Best alarm: " + (best ? best.name : "None"),
+                "Heard at control: " + (namesFor(decisions.heard).join(", ") || "None"),
+                "Rejected: " + (namesFor(decisions.rejected).join(", ") || "None"),
+                "Notes: " + (notes.value.trim() || "None")
+            ].join("\n");
+        }
+
+        function showToast(message) {
+            clearTimeout(toastTimer);
+            toast.textContent = message;
+            toast.classList.add("visible");
+            toastTimer = setTimeout(function () { toast.classList.remove("visible"); }, 2400);
+        }
+
+        buildCards();
+        updateControls();
+        updateResults();
+
+        document.querySelector("#widthRow").addEventListener("click", function (event) {
+            const button = event.target.closest("button[data-width]");
+            if (!button) return;
+            textureWidth = Number(button.dataset.width);
+            bufferCache.clear();
+            document.querySelectorAll("#widthRow button").forEach(function (item) {
+                item.setAttribute("aria-pressed", String(item === button));
+            });
+            updateControls();
+            showToast("Texture width set to ±" + textureWidth + " Hz.");
+        });
+
+        cardGrid.addEventListener("click", function (event) {
+            const button = event.target.closest("button");
+            const card = event.target.closest(".sound-card");
+            if (!button || !card) return;
+            const variant = variants.find(function (candidate) { return candidate.id === card.dataset.variant; });
+            if (button.dataset.play) {
+                const audible = button.dataset.play === "audible";
+                play(variant, Number(audible ? audibleFrequency.value : controlFrequency.value), card, audible ? "audible anchor" : "control");
+                return;
+            }
+            if (button.dataset.decision === "best") {
+                decisions.best = decisions.best === variant.id ? null : variant.id;
+                decisions.rejected.delete(variant.id);
+            } else if (button.dataset.decision === "heard") {
+                decisions.heard.has(variant.id) ? decisions.heard.delete(variant.id) : decisions.heard.add(variant.id);
+            } else if (button.dataset.decision === "reject") {
+                decisions.rejected.has(variant.id) ? decisions.rejected.delete(variant.id) : decisions.rejected.add(variant.id);
+                if (decisions.best === variant.id) decisions.best = null;
+            }
+            updateResults();
+        });
+
+        [audibleFrequency, controlFrequency, testLevel].forEach(function (input) { input.addEventListener("input", updateControls); });
+        document.querySelector("#stopAll").addEventListener("click", function () { stopAll(); });
+        document.querySelector("#copyResults").addEventListener("click", function () {
+            const text = resultsText();
+            const fallback = function () {
+                const field = document.createElement("textarea");
+                field.value = text;
+                document.body.append(field);
+                field.select();
+                document.execCommand("copy");
+                field.remove();
+                showToast("Results copied — paste them back into Claude.");
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    showToast("Results copied — paste them back into Claude.");
+                }).catch(fallback);
+            } else {
+                fallback();
+            }
+        });
+        document.querySelector("#clearResults").addEventListener("click", function () {
+            decisions.best = null;
+            decisions.heard.clear();
+            decisions.rejected.clear();
+            notes.value = "";
+            updateResults();
+            showToast("Choices cleared.");
+        });
+        notes.addEventListener("input", persist);
+        window.addEventListener("pagehide", function () { stopAll(false); });
+    </script>
+</body>
+</html>

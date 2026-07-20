@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:,">
+    <title>Couples Alarm — Selective Alarm Test</title>
+    <style>
+        :root {
+            --ink: #eee6d6;
+            --muted: #a09b91;
+            --night: #101415;
+            --panel: #191f20;
+            --line: #3c4341;
+            --ember: #ff7138;
+            --amber: #ffc15d;
+            --mint: #84d6ae;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0 16px 64px;
+            background: var(--night);
+            color: var(--ink);
+            font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+            line-height: 1.55;
+        }
+        main { max-width: 720px; margin: 0 auto; }
+        .eyebrow {
+            margin-top: 40px;
+            color: var(--amber);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+        h1 {
+            margin: 12px 0 16px;
+            font-family: "Bodoni 72", Didot, "Times New Roman", serif;
+            font-weight: 400;
+            font-size: clamp(2.4rem, 8vw, 4rem);
+            letter-spacing: -.04em;
+            line-height: .95;
+        }
+        h1 em { color: var(--ember); }
+        h2 {
+            margin: 40px 0 8px;
+            font-family: "Bodoni 72", Didot, "Times New Roman", serif;
+            font-weight: 400;
+            font-size: 1.6rem;
+        }
+        p { margin: 0 0 12px; }
+        .safety {
+            margin: 20px 0;
+            padding: 15px 17px;
+            border: 1px solid rgb(255 193 93 / 45%);
+            background: rgb(255 193 93 / 7%);
+        }
+        .safety strong { color: var(--amber); }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 13px 15px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+        }
+        .row.hero { border-color: var(--ember); }
+        .frequency {
+            min-width: 7.5rem;
+            font-family: Menlo, Monaco, monospace;
+            font-size: 1.05rem;
+            color: var(--amber);
+            font-variant-numeric: tabular-nums;
+        }
+        .who { flex: 1 1 12rem; color: var(--muted); font-size: .85rem; }
+        audio { width: min(100%, 17rem); height: 40px; }
+        .phases { margin: 8px 0 0; padding-left: 1.2rem; color: var(--muted); }
+        .phases li { margin: 4px 0; }
+        .phases strong { color: var(--ink); font-weight: 600; }
+        a { color: var(--mint); }
+        footer {
+            margin-top: 48px;
+            color: var(--muted);
+            font-family: Menlo, Monaco, monospace;
+            font-size: .7rem;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="eyebrow">Couples Alarm / Field test</div>
+        <h1>One alarm.<br>Only one of you can <em>hear</em> it.</h1>
+        <p>The same 24-second alarm, rendered at seven frequencies. Play the ladder from the top: the highest row you can still hear is your personal ceiling. Pick an alarm frequency the intended waker hears clearly and that sits safely above the partner's ceiling — that's the whole trick.</p>
+
+        <div class="safety">
+            <p><strong>Volume warning — read first.</strong> If a row is silent for you, do <strong>not</strong> turn the volume up to "find" it. Someone (or some pet) nearby with better high-frequency hearing receives it at full strength invisibly to you. Set volume to a comfortable level on the 10 kHz row first, then keep it there for every other row. No headphones.</p>
+        </div>
+
+        <h2>What you're listening to</h2>
+        <ol class="phases">
+            <li><strong>0–6 s · Breathing</strong> — soft swells of air, the gentle start.</li>
+            <li><strong>6–12 s · Motor purr</strong> — a low purr that exists only in your head: it's made from envelope timing, not low frequencies.</li>
+            <li><strong>12–18 s · Heartbeat hum</strong> — a phantom hum arriving as a lub-dub.</li>
+            <li><strong>18–24 s · Siren hum</strong> — the perceived pitch swoops like a distant siren. Wake-up-now mode.</li>
+        </ol>
+        <p style="color: var(--muted); font-size: .9rem;">Every version keeps all of its energy within ±400 Hz of its labeled frequency — the 14.5 kHz render has nothing below 14.1 kHz at all (−160 dB below 10 kHz).</p>
+
+        <h2>The ladder</h2>
+        <div class="row"><span class="frequency">10.0 kHz</span><span class="who">Most adults hear this — your loudness reference</span><audio controls preload="none" src="audio/alarm-10000hz.wav"></audio></div>
+        <div class="row"><span class="frequency">11.0 kHz</span><span class="who">Still widely audible</span><audio controls preload="none" src="audio/alarm-11000hz.wav"></audio></div>
+        <div class="row"><span class="frequency">12.0 kHz</span><span class="who">Some adults start losing this</span><audio controls preload="none" src="audio/alarm-12000hz.wav"></audio></div>
+        <div class="row"><span class="frequency">13.0 kHz</span><span class="who">Many adults can't hear this</span><audio controls preload="none" src="audio/alarm-13000hz.wav"></audio></div>
+        <div class="row"><span class="frequency">14.0 kHz</span><span class="who">Mostly younger or high-frequency-sensitive ears</span><audio controls preload="none" src="audio/alarm-14000hz.wav"></audio></div>
+        <div class="row hero"><span class="frequency">14.5 kHz</span><span class="who">The target selective alarm</span><audio controls preload="none" src="audio/alarm-14500hz.wav"></audio></div>
+        <div class="row"><span class="frequency">15.0 kHz</span><span class="who">Extra headroom above the target</span><audio controls preload="none" src="audio/alarm-15000hz.wav"></audio></div>
+
+        <h2>How to run the couple test</h2>
+        <p>1 — Each of you, separately, plays the ladder top to bottom at the fixed comfortable volume and notes the last row you can hear.<br>
+        2 — The alarm frequency should be one the waker hears clearly and the sleeper's ceiling is comfortably below (at least 1 kHz of gap is ideal).<br>
+        3 — Then play that row with both of you in the room, phone at its real bedside spot: the waker should hear it plainly, the sleeper nothing.</p>
+
+        <p>Want to experiment with other sound characters at any frequency? The live synthesizer bench is here: <a href="tone-lab.html">Tone Lab — color bench</a>.</p>
+
+        <footer>Couples Alarm experiment · static audio, no accounts, no analytics · July 2026</footer>
+    </main>
+</body>
+</html>
